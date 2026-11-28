@@ -1,7 +1,7 @@
 package model.dao;
 
 import java.sql.ResultSet;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -124,7 +124,7 @@ public class RestaurantDAO {
                 restaurant.setPhone(rs.getString("phone"));
                 restaurant.setEmail(rs.getString("email"));
                 restaurant.setAddress(rs.getString("address"));
-                restaurant.setDefaultReviewDate(rs.getObject("default_review_date", LocalDate.class));
+                restaurant.setDefaultReviewDate(rs.getObject("default_review_date", LocalDateTime.class));
                 list.add(restaurant);
             }
             return list;
@@ -157,7 +157,7 @@ public class RestaurantDAO {
                 restaurant.setPhone(rs.getString("phone"));
                 restaurant.setEmail(rs.getString("email"));
                 restaurant.setAddress(rs.getString("address"));
-                restaurant.setDefaultReviewDate(rs.getObject("default_review_date", LocalDate.class));
+                restaurant.setDefaultReviewDate(rs.getObject("default_review_date", LocalDateTime.class));
                 return restaurant;
             }
         } catch (Exception ex) {
@@ -192,7 +192,7 @@ public class RestaurantDAO {
                 restaurant.setPhone(rs.getString("phone"));
                 restaurant.setEmail(rs.getString("email"));
                 restaurant.setAddress(rs.getString("address"));
-                restaurant.setDefaultReviewDate(rs.getObject("default_review_date", LocalDate.class));
+                restaurant.setDefaultReviewDate(rs.getObject("default_review_date", LocalDateTime.class));
                 list.add(restaurant);
             }
             return list;
@@ -226,7 +226,7 @@ public class RestaurantDAO {
                 restaurant.setPhone(rs.getString("phone"));
                 restaurant.setEmail(rs.getString("email"));
                 restaurant.setAddress(rs.getString("address"));
-                restaurant.setDefaultReviewDate(rs.getObject("default_review_date", LocalDate.class));
+                restaurant.setDefaultReviewDate(rs.getObject("default_review_date", LocalDateTime.class));
                 return restaurant;
             }
         } catch (Exception ex) {
