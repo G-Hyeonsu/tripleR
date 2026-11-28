@@ -1,0 +1,54 @@
+package model.dao;
+
+import java.sql.SQLException;
+
+import model.util.JDBCUtil;
+
+public class ReviewerScoreDAO {
+	private JDBCUtil jdbcUtil = null;
+
+    public ReviewerScoreDAO() {
+        jdbcUtil = new JDBCUtil();
+    }
+	
+	// 식당이 리뷰어 점수 +1
+    public int addReviewerScore(int reservationId, String restaurantId) throws SQLException {
+        return giveReviewerScore(reservationId, restaurantId, 1, "'S'");
+    }
+
+    // 식당이 리뷰어 점수 -1 
+    public int decreaseReviewerScore(int reservationId, String restaurantId) throws SQLException {
+        return giveReviewerScore(reservationId, restaurantId, -1, "'E'");
+    }
+
+    // ReviewerScore 등록과 Reviewer.reviewer_score 누적을 하나의 트랜잭션으로 처리
+    // 조건(이 식당의 예약, 리뷰 상태 일치, 예약당 1번)을 만족하지 않으면 0 반환
+    private int giveReviewerScore(int reservationId, String restaurantId, int score, String statusList) {
+        String sql = "BEGIN "
+                + "INSERT INTO reviewerscore (reservation_id, score, reason, created_date) "
+                + "SELECT rs.reservation_id, ?, NULL, SYSDATE "
+                + "FROM reservation rs JOIN review rv ON rs.reservation_id = rv.reservation_id "
+                + "WHERE rs.reservation_id = ? AND rs.restaurant_id = ? "
+                + "AND rv.review_status IN (" + statusList + "); "
+                + "IF SQL%ROWCOUNT = 0 THEN "
+                + "RAISE_APPLICATION_ERROR(-20001, '점수 부여 조건 불충족'); "
+                + "END IF; "
+                + "UPDATE reviewer SET reviewer_score = NVL(reviewer_score, 0) + ? "
+                + "WHERE reviewer_id = (SELECT reviewer_id FROM reservation WHERE reservation_id = ?); "
+                + "END;";
+
+        jdbcUtil.setSqlAndParameters(sql, new Object[] { score, reservationId, restaurantId, score, reservationId });
+
+        try {
+            jdbcUtil.executeUpdate();
+            jdbcUtil.commit();
+            return 1;
+        } catch (Exception ex) {
+            jdbcUtil.rollback();
+            ex.printStackTrace();
+        } finally {
+            jdbcUtil.close();
+        }
+        return 0;
+    }
+}

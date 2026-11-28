@@ -82,7 +82,7 @@ public class DAOTest {
 
 		// 6. 식당의 리뷰 목록 출력
 		System.out.println("===== " + restaurantId + "의 리뷰 목록 =====");
-		printReviews(reviewDao.getReviewListByRestaurant(restaurantId));
+		printReviews(reviewDao.getReviewListByRestaurantId(restaurantId));
 
 		// 7. 새 예약 등록 (로그인한 리뷰어 → 로그인한 식당)
 		System.out.print("새 예약 날짜(yyyy-MM-dd)와 시간(HH:mm)을 입력하시오: ");
