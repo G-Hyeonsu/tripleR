@@ -28,7 +28,7 @@ public class DAOTest {
 
 		// 1. 전체 식당 목록 출력 (DB 연결 확인)
 		System.out.println("===== 전체 식당 목록 =====");
-		List<Restaurant> restaurantList = restaurantDao.getAllRestaurants();
+		List<Restaurant> restaurantList = restaurantDao.getRestaurantList();
 		if (restaurantList == null) {
 			System.out.println("식당 목록 조회 실패 (DB 연결 또는 dbinfo.properties 확인)");
 			scanner.close();
@@ -74,7 +74,7 @@ public class DAOTest {
 
 		// 4. 리뷰어의 예약 목록 출력
 		System.out.println("===== " + reviewerId + "의 예약 목록 =====");
-		printReservations(reservationDao.checkReservation(reviewerId));
+		printReservations(reservationDao.findReservationByReviewerId(reviewerId));
 
 		// 5. 리뷰어의 리뷰 목록 출력
 		System.out.println("===== " + reviewerId + "의 리뷰 목록 =====");
@@ -82,7 +82,7 @@ public class DAOTest {
 
 		// 6. 식당의 리뷰 목록 출력
 		System.out.println("===== " + restaurantId + "의 리뷰 목록 =====");
-		printReviews(reviewDao.getReviewListByRestaurant(restaurantId));
+		printReviews(reviewDao.getReviewListByRestaurantId(restaurantId));
 
 		// 7. 새 예약 등록 (로그인한 리뷰어 → 로그인한 식당)
 		System.out.print("새 예약 날짜(yyyy-MM-dd)와 시간(HH:mm)을 입력하시오: ");
@@ -102,7 +102,7 @@ public class DAOTest {
 
 		// 8. 등록 후 예약 목록 다시 출력
 		System.out.println("===== 등록 후 " + reviewerId + "의 예약 목록 =====");
-		printReservations(reservationDao.checkReservation(reviewerId));
+		printReservations(reservationDao.findReservationByReviewerId(reviewerId));
 
 		scanner.close();
 	}

@@ -1,6 +1,6 @@
 package model.domain;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class Restaurant {
     private String restaurantId;   
@@ -10,12 +10,12 @@ public class Restaurant {
     private String phone; 
     private String email;   
     private String address;   
-    private LocalDate defaultReviewDate;   
+    private LocalDateTime defaultReviewDate;   
 
     public Restaurant() {
     }
 
-    public Restaurant(String restaurantId, String password, String restaurantName, String ownerName, String phone, String email, String address, LocalDate defaultReviewDate) {
+    public Restaurant(String restaurantId, String password, String restaurantName, String ownerName, String phone, String email, String address, LocalDateTime defaultReviewDate) {
         this.restaurantId = restaurantId;
         this.password = password;
         this.restaurantName = restaurantName;
@@ -82,11 +82,11 @@ public class Restaurant {
         this.address = address;
     }
 
-    public LocalDate getDefaultReviewDate() {
+    public LocalDateTime getDefaultReviewDate() {
         return defaultReviewDate;
     }
 
-    public void setDefaultReviewDate(LocalDate defaultReviewDate) {
+    public void setDefaultReviewDate(LocalDateTime defaultReviewDate) {
         this.defaultReviewDate = defaultReviewDate;
     }
 
