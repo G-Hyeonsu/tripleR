@@ -1,0 +1,141 @@
+@charset "UTF-8";
+/* 로그인 페이지 (리뷰어 / 사장님 공통) */
+
+body {
+    margin: 0;
+    font-family: Arial, 'Malgun Gothic', sans-serif;
+    font-size: 14px;
+    background-color: #f4f4f4;
+}
+
+main {
+    display: flex;
+    justify-content: center;
+    padding: 80px 16px;
+}
+
+.formContainer {
+    width: 100%;
+    max-width: 380px;
+    padding: 40px 36px;
+    box-sizing: border-box;
+    border: 2px solid #FF7012;
+    border-radius: 10px;
+    background-color: #fff;
+}
+
+.formContainer h1 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    text-align: center;
+}
+
+.formContainer .subtitle {
+    margin: 0 0 28px;
+    color: #888;
+    text-align: center;
+}
+
+.loginForm input[type="text"],
+.loginForm input[type="password"] {
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    margin-bottom: 12px;
+    border: 2px solid #FFD2B3;
+    border-radius: 6px;
+    background-color: #fff;
+    font-size: 15px;
+}
+
+.loginForm input[type="text"]:focus,
+.loginForm input[type="password"]:focus {
+    outline: none;
+    border-color: #FF7012;
+}
+
+.loginForm input::placeholder {
+    color: #bbb;
+}
+
+/* 아이디 저장 체크박스 */
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 20px;
+    color: #777;
+    cursor: pointer;
+}
+
+.remember input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #FF7012;
+    cursor: pointer;
+}
+
+.loginForm button[type="submit"] {
+    width: 100%;
+    height: 50px;
+    border: none;
+    border-radius: 6px;
+    background-color: #FF7012;
+    color: #fff;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.loginForm button[type="submit"]:hover {
+    background-color: #e85f00;
+}
+
+/* 안내/오류 메시지 */
+.error-message,
+.info-message {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.error-message {
+    background-color: #fdecea;
+    color: #c62828;
+}
+
+.info-message {
+    background-color: #fff3e8;
+    color: #b34d00;
+}
+
+/* 하단 링크 */
+.link-group {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #eee;
+    text-align: center;
+    color: #888;
+    line-height: 2;
+}
+
+.link-group a {
+    color: #FF7012;
+    font-weight: bold;
+    text-decoration: none;
+    margin-left: 4px;
+}
+
+.link-group a:hover {
+    text-decoration: underline;
+}
+
+.link-group .switch {
+    display: block;
+    margin-top: 6px;
+    color: #666;
+    font-weight: normal;
+}
