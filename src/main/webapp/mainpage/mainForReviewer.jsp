@@ -10,30 +10,23 @@
 		return;
 	}
 
-	// 로그인한 리뷰어 정보
 	Reviewer reviewer = (Reviewer) session.getAttribute("loginReviewer");
 
 	// 컨트롤러가 넘겨준 식당별 예약 목록
 	Map<Restaurant, List<Reservation>> openReservations = (Map<Restaurant, List<Reservation>>) request.getAttribute("openReservations");
 
 	// 주소창으로 넘어온 값들
-	String keyword = request.getParameter("keyword");               // 검색어
-	String selectedId = request.getParameter("restaurantId");       // 선택한 식당 아이디
-	String monthParam = request.getParameter("month");              // 달력에 보여줄 달 (예: 2026-12)
-	String selectedDate = request.getParameter("date");             // 선택한 날짜 (예: 2026-12-10)
+	String selectedId = request.getParameter("restaurantId");      
+	String monthParam = request.getParameter("month");              
+	String selectedDate = request.getParameter("date");             
 
-	if (keyword == null) {
-		keyword = "";
-	}
-
-	// 이 페이지 주소
 	String pageUrl = request.getContextPath() + "/mainpage/mainForReviewer.jsp";
 %>
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
-<title>tripleR 리뷰어 페이지</title>
+<title>리뷰어 페이지</title>
 <link rel="stylesheet" href="<%= request.getContextPath() %>/css/ReviewerMain.css">
 </head>
 <body>
@@ -56,24 +49,19 @@
 
 	<div class="content">
 
-		<!-- ================= 1. 체험단 찾기 ================= -->
+		<!-- 올라온 예약 목록 -->
 		<div id="page1" class="searchPage">
-
-			<!-- 검색 -->
-			<form action="<%= pageUrl %>" method="get" class="search-form">
-				<input type="text" name="keyword" value="<%= keyword %>" placeholder="식당 이름이나 주소를 입력하세요">
-				<button type="submit">검색</button>
-			</form>
 
 			<div class="search-box">
 
 				<!-- 왼쪽 : 식당 목록 -->
 				<div class="left-box">
 					<h2>체험단 모집 중인 식당</h2>
+					<p class="list-help">식당을 누르면 예약 가능한 날짜와 시간을 볼 수 있어요.</p>
 <%
 	int count = 0;   // 화면에 보여준 식당 수
-	Restaurant selectedRestaurant = null;        // 선택한 식당
-	List<Reservation> selectedSlots = null;      // 선택한 식당의 예약 목록
+	Restaurant selectedRestaurant = null;        
+	List<Reservation> selectedSlots = null;      
 
 	if (openReservations != null) {
 		for (Restaurant r : openReservations.keySet()) {
@@ -85,15 +73,9 @@
 				selectedSlots = slots;
 			}
 
-			// 검색어가 있으면 이름이나 주소에 검색어가 들어간 식당만 보여줌
 			String address = r.getAddress();
 			if (address == null) {
 				address = "";
-			}
-			if (!keyword.equals("")) {
-				if (!r.getRestaurantName().contains(keyword) && !address.contains(keyword)) {
-					continue;
-				}
 			}
 			count++;
 
@@ -108,7 +90,7 @@
 			}
 %>
 					<div class="<%= boxClass %>">
-						<a href="<%= pageUrl %>?keyword=<%= keyword %>&restaurantId=<%= r.getRestaurantId() %>">
+						<a href="<%= pageUrl %>?restaurantId=<%= r.getRestaurantId() %>">
 							<p class="restaurant-name"><%= r.getRestaurantName() %></p>
 							<p class="restaurant-address"><%= address %></p>
 							<p class="restaurant-info">예약 가능 시간 <%= slots.size() %>개 / 가장 빠른 날짜 <%= firstText %></p>
@@ -120,7 +102,7 @@
 
 	if (count == 0) {
 %>
-					<p class="no-data">신청할 수 있는 체험단이 없습니다.</p>
+					<p class="no-data">아직 식당이 올린 체험단 예약이 없습니다.</p>
 <%
 	}
 %>
@@ -157,7 +139,7 @@
 		String nextMonth = next.getYear() + "-" + next.getMonthValue();
 
 		// 달력 링크에 공통으로 붙는 주소
-		String baseUrl = pageUrl + "?keyword=" + keyword + "&restaurantId=" + selectedRestaurant.getRestaurantId();
+		String baseUrl = pageUrl + "?restaurantId=" + selectedRestaurant.getRestaurantId();
 %>
 					<h2><%= selectedRestaurant.getRestaurantName() %></h2>
 					<p class="restaurant-address"><%= selectedRestaurant.getAddress() %></p>
@@ -273,13 +255,13 @@
 			</div>
 		</div>
 
-		<!-- ================= 2. 내 신청 내역 (나중에 구현) ================= -->
+		<!-- 신청 내역(나중에 다시구현) -->
 		<div id="page2" class="invitedPage" style="display: none;">
 			<h2>내 신청 내역</h2>
 			<p class="no-data">준비 중입니다.</p>
 		</div>
 
-		<!-- ================= 3. 내 프로필 (나중에 구현) ================= -->
+		<!-- 내 프로필(낮엥) -->
 		<div id="page3" class="profilePage" style="display: none;">
 			<h2>내 프로필</h2>
 			<p class="no-data">준비 중입니다.</p>

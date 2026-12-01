@@ -41,19 +41,8 @@ public class ReviewerSignUpController extends HttpServlet {
 		String email = request.getParameter("email");
 		String password = request.getParameter("password");
 		String phone = request.getParameter("phoneNumber");
-		String birthStr = request.getParameter("birth");		// <input type="date"> → "yyyy-MM-dd"
+		String birthStr = request.getParameter("birth");
 		String blogUrl = request.getParameter("blogUrl");
-
-
-		if (isEmpty(id) || isEmpty(name) || isEmpty(password) || isEmpty(phone)) {
-			backToForm(request, response, "아이디, 이름, 비밀번호, 전화번호는 필수 입력입니다.");
-			return;
-		}
-
-		if (reviewerDAO.existsById(id)) {
-			backToForm(request, response, "이미 사용 중인 아이디입니다.");
-			return;
-		}
 
 		Reviewer reviewer = new Reviewer();
 		reviewer.setReviewerId(id);
@@ -61,15 +50,8 @@ public class ReviewerSignUpController extends HttpServlet {
 		reviewer.setEmail(email);
 		reviewer.setPassword(password);
 		reviewer.setPhone(phone);
+		reviewer.setBirth(LocalDate.parse(birthStr));
 		reviewer.setBlogUrl(blogUrl);
-		if (!isEmpty(birthStr)) {
-			try {
-				reviewer.setBirth(LocalDate.parse(birthStr));
-			} catch (DateTimeParseException e) {
-				backToForm(request, response, "생년월일 형식이 올바르지 않습니다.");
-				return;
-			}
-		}
 
 		int result = 0;
 		try {
@@ -89,9 +71,5 @@ public class ReviewerSignUpController extends HttpServlet {
 			throws ServletException, IOException {
 		request.setAttribute("errorMessage", message);
 		request.getRequestDispatcher(SIGNUP_FORM).forward(request, response);
-	}
-
-	private boolean isEmpty(String s) {
-		return s == null || s.trim().isEmpty();
 	}
 }

@@ -1,21 +1,25 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
+<%
+String ctx = request.getContextPath();
+String errorMessage = (String) request.getAttribute("errorMessage");
+%>
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/SignUp.css">
-<title></title>
+<link rel="stylesheet" href="<%=ctx%>/css/SignUp.css">
+<title>사장님 회원가입</title>
 </head>
 <body>
 	<main>
 		<div class="form-container">
-			<form class="signup-form"
-				action="<%=request.getContextPath()%>/user/register" method="post"
-				enctype="multipart/form-data">
+			<form class="signup-form" action="<%=ctx%>/user/register"
+				method="post" enctype="multipart/form-data">
 				<h1>회원가입</h1>
 				<div class="form-group">
-					<label for="id">아이디</label> <input type="text" id="id" name="id" required>
+					<label for="id">아이디</label> <input type="text" id="id" name="id"
+						required>
 				</div>
 
 				<div class="form-group">
