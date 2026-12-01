@@ -41,6 +41,62 @@ public class ReservationDAO {
     	return 0;
     } 
 	
+	// 모든 예약 조회
+	public List<Reservation> getReservationList() {
+		String sql =  "SELECT * FROM reservation";
+		jdbcUtil.setSqlAndParameters(sql, null);
+		List<Reservation> list = new ArrayList<Reservation>();
+		try {
+			 ResultSet rs = jdbcUtil.executeQuery();
+			 
+			 while (rs.next()) {
+	             Reservation reservation = new Reservation();
+
+	             reservation.setReservationId(rs.getInt("reservation_id"));
+	             reservation.setRestaurantId(rs.getString("restaurant_id"));
+	             reservation.setReviewerId(rs.getString("reviewer_id"));
+	             reservation.setReservationDate(rs.getObject("reservation_date", LocalDateTime.class));
+	             reservation.setReservationStatus(rs.getString("reservation_status"));
+
+	             list.add(reservation);
+	        }
+	        return list;
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		} finally {
+			jdbcUtil.close();		
+		}
+    	return list;
+	}
+	
+	// 상태별 예약 조회
+	public List<Reservation> findReservationByStatus(String reservationStatus) {
+		String sql =  "SELECT * FROM reservation WHERE reservation_status = ?";
+		jdbcUtil.setSqlAndParameters(sql, new Object[] {reservationStatus});
+		List<Reservation> list = new ArrayList<Reservation>();
+		try {
+			 ResultSet rs = jdbcUtil.executeQuery();
+			 
+			 while (rs.next()) {
+	             Reservation reservation = new Reservation();
+
+	             reservation.setReservationId(rs.getInt("reservation_id"));
+	             reservation.setRestaurantId(rs.getString("restaurant_id"));
+	             reservation.setReviewerId(rs.getString("reviewer_id"));
+	             reservation.setReservationDate(rs.getObject("reservation_date", LocalDateTime.class));
+	             reservation.setReservationStatus(rs.getString("reservation_status"));
+
+	             list.add(reservation);
+	        }
+	        return list;
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		} finally {
+			jdbcUtil.close();		
+		}
+    	return list;
+	}
+	
 	// 리뷰어 아이디로 특정 리뷰어의 예약 내역 조회
 	public List<Reservation> findReservationByReviewerId(String reviewerId) {
 		String sql =  "SELECT * FROM reservation WHERE reviewer_id = ?";

@@ -14,11 +14,12 @@ public class RequestMapping {
     private Map<String, Controller> mappings = new HashMap<String, Controller>();
 
     public void initMapping() {
-    	// 각 uri에 대응되는 controller 객체를 생성 및 저장
-        //이건 예시 코드일뿐, 저희 프로젝트에 맞춰서 작성해야합니다.
-        mappings.put("/", new ForwardController("index.jsp"));
-        mappings.put("/user/login/form", new ForwardController("/user/loginForm.jsp"));
-        mappings.put("/temp", new TempController("/user/loginForm.jsp"));
+    	mappings.put("/reviewer/login", new ReviewerLoginController());
+    	mappings.put("/reviewer/main", new ReviewerMainController());
+    	
+//        mappings.put("/", new ForwardController("index.jsp"));
+//        mappings.put("/user/login/form", new ForwardController("/user/loginForm.jsp"));
+//        mappings.put("/temp", new TempController("/user/loginForm.jsp"));
 //        mappings.put("/user/login", new LoginController());
 //        mappings.put("/user/logout", new LogoutController());
 //        mappings.put("/user/list", new ListUserController());

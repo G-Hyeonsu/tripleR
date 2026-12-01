@@ -11,24 +11,26 @@ public class ReviewerLoginController implements Controller{
 
 	@Override
 	public String execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		String reviewerId = request.getParameter("reviewerId");
-		String reviewerPw = request.getParameter("reviewerPw");
+		String reviewerId = request.getParameter("id");
+		String reviewerPw = request.getParameter("password");
 		
 		try {
 			ReviewerManager manager = ReviewerManager.getInstance();
 			Reviewer reviewer = manager.login(reviewerId, reviewerPw);
 			
 			HttpSession session = request.getSession();
+			session.setAttribute("loginReviewer", reviewer);
 			session.setAttribute("userId", reviewer.getReviewerId());
 			session.setAttribute("userType", "reviewer");  // 회원 유형 구분용 (리뷰어 또는 식당)
 			
-			return "redirect:/미정";
+			return "redirect:/reviewer/main";
 			
 		} catch (Exception e) {
+			e.printStackTrace(); 
 			request.setAttribute("loginFailed", true);
 			request.setAttribute("exception", e);
 			
-			return "/UserLogin/LoginForReviewer.jsp"; 
+			return "/userlogin/LoginForReviewer.jsp"; 
 		}
 	}
 
