@@ -38,9 +38,6 @@
 		<form class="signup-form" action="<%= ctx %>/reviewer/signup" method="post" onsubmit="return checkPassword()">
 			<h1>리뷰어 회원가입</h1>
 
-			<% if (errorMessage != null) { %>
-				<p class="error-message"><%= h(errorMessage) %></p>
-			<% } %>
 
 			<div class="form-group">
 				<label for="id">아이디 <span class="required">*</span></label>

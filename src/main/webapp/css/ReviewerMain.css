@@ -1,1 +1,281 @@
 @charset "UTF-8";
+
+/* 전체 */
+body {
+	margin: 0;
+	font-family: Arial, sans-serif;
+	background-color: #f4f4f4;
+}
+
+a {
+	color: black;
+	text-decoration: none;
+}
+
+h2 {
+	margin-top: 0;
+}
+
+/* 상단 */
+.header {
+	background-color: #FF7012;
+	color: white;
+	padding: 10px 40px;
+	overflow: hidden;
+}
+
+.logo {
+	float: left;
+	margin: 0;
+	font-size: 28px;
+}
+
+.header-right {
+	float: right;
+	margin-top: 8px;
+}
+
+.logout-btn {
+	color: white;
+	border: 1px solid white;
+	border-radius: 5px;
+	padding: 5px 10px;
+	margin-left: 10px;
+	font-size: 14px;
+}
+
+.logout-btn:hover {
+	background-color: white;
+	color: #FF7012;
+}
+
+/* 메뉴 */
+.menu {
+	width: 1000px;
+	margin: 20px auto 0 auto;
+	border-bottom: 2px solid #FF7012;
+}
+
+.menu-btn {
+	background-color: white;
+	border: 2px solid #FF7012;
+	border-bottom: none;
+	border-radius: 5px 5px 0 0;
+	padding: 10px 25px;
+	font-size: 16px;
+	color: #FF7012;
+	cursor: pointer;
+}
+
+.menu-btn.selected {
+	background-color: #FF7012;
+	color: white;
+	font-weight: bold;
+}
+
+/* 내용 */
+.content {
+	width: 1000px;
+	margin: 0 auto;
+	padding: 20px 0;
+}
+
+.no-data {
+	color: #999;
+	text-align: center;
+	padding: 30px 0;
+}
+
+/* 검색 */
+.search-form {
+	margin-bottom: 20px;
+}
+
+.search-form input {
+	width: 400px;
+	padding: 10px;
+	border: 2px solid #FF7012;
+	border-radius: 5px;
+	font-size: 15px;
+}
+
+.search-form button {
+	background-color: #FF7012;
+	color: white;
+	border: none;
+	border-radius: 5px;
+	padding: 12px 20px;
+	cursor: pointer;
+}
+
+/* 왼쪽 식당 목록 + 오른쪽 달력 */
+.search-box {
+	overflow: hidden;
+}
+
+.left-box {
+	float: left;
+	width: 400px;
+	margin-right: 20px;
+}
+
+.right-box {
+	float: left;
+	width: 580px;
+	min-height: 400px;
+	background-color: white;
+	border: 2px solid #FF7012;
+	border-radius: 10px;
+	padding: 20px;
+	box-sizing: border-box;
+}
+
+/* 식당 하나 */
+.restaurant-box {
+	background-color: white;
+	border: 2px solid #ddd;
+	border-radius: 10px;
+	margin-bottom: 10px;
+}
+
+.restaurant-box:hover {
+	border-color: #FFB27A;
+}
+
+.restaurant-box.selected {
+	border-color: #FF7012;
+	background-color: #FFF5EE;
+}
+
+.restaurant-box a {
+	display: block;
+	padding: 15px;
+}
+
+.restaurant-name {
+	margin: 0;
+	font-size: 18px;
+	font-weight: bold;
+}
+
+.restaurant-address {
+	margin: 5px 0 0 0;
+	color: #777;
+	font-size: 14px;
+}
+
+.restaurant-info {
+	margin: 10px 0 0 0;
+	color: #FF7012;
+	font-size: 13px;
+}
+
+/* 달력 */
+.calendar-title {
+	text-align: center;
+	margin: 20px 0 10px 0;
+	font-size: 18px;
+}
+
+.calendar-title span {
+	margin: 0 30px;
+	font-weight: bold;
+}
+
+.calendar-title a {
+	color: #FF7012;
+	font-size: 14px;
+}
+
+.calendar {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.calendar th {
+	padding: 8px;
+	color: #666;
+}
+
+.calendar td {
+	height: 40px;
+	text-align: center;
+	color: #ccc;
+	border: 1px solid #eee;
+}
+
+.sunday {
+	color: red !important;
+}
+
+.saturday {
+	color: blue !important;
+}
+
+.can-reserve {
+	background-color: #FFE5D0;
+}
+
+.can-reserve a {
+	display: block;
+	line-height: 40px;
+	color: #FF7012;
+	font-weight: bold;
+}
+
+.can-reserve:hover {
+	background-color: #FFD0AD;
+}
+
+.selected-date {
+	background-color: #FF7012;
+}
+
+.selected-date a {
+	color: white;
+}
+
+.calendar-help {
+	font-size: 12px;
+	color: #999;
+}
+
+/* 시간 선택 */
+.time-box {
+	margin-top: 20px;
+	padding-top: 10px;
+	border-top: 1px solid #eee;
+}
+
+.time-item {
+	display: inline-block;
+	border: 2px solid #FF7012;
+	border-radius: 5px;
+	padding: 8px 12px;
+	margin: 5px;
+	cursor: pointer;
+}
+
+.apply-btn {
+	width: 100%;
+	background-color: #FF7012;
+	color: white;
+	border: none;
+	border-radius: 5px;
+	padding: 12px;
+	font-size: 16px;
+	cursor: pointer;
+	margin-top: 10px;
+}
+
+.apply-btn:hover {
+	background-color: #e65c00;
+}
+
+/* 내 신청 내역, 내 프로필 */
+.invitedPage, .profilePage {
+	background-color: white;
+	border: 2px solid #FF7012;
+	border-radius: 10px;
+	padding: 20px;
+}

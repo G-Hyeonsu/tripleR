@@ -1,4 +1,4 @@
-package controller.reviewer;
+package controller.restaurant;
 
 import java.io.IOException;
 
@@ -33,7 +33,6 @@ public class RestaurantSignUpController extends HttpServlet {
 
 		String id = trim(request.getParameter("id"));
 		String password = request.getParameter("password");
-		String confirmPassword = request.getParameter("confirmPassword");
 		String restaurantName = trim(request.getParameter("restaurantName"));
 		String ownerName = trim(request.getParameter("name"));
 		String phone = trim(request.getParameter("phoneNumber"));

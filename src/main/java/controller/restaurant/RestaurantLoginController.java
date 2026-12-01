@@ -9,6 +9,7 @@ import model.service.RestaurantManager;
 
 public class RestaurantLoginController implements Controller {
 
+	//소원님 혹시 로그인 하고 mainpage폴더 안에 있는 main들로 이동할 수 있게 해주실 수 있나요?
 	@Override
 	public String execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
 		String restaurantId = request.getParameter("restaurantId");
