@@ -9,11 +9,10 @@ import model.service.RestaurantManager;
 
 public class RestaurantLoginController implements Controller {
 
-	//소원님 혹시 로그인 하고 mainpage폴더 안에 있는 main들로 이동할 수 있게 해주실 수 있나요?
 	@Override
 	public String execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		String restaurantId = request.getParameter("restaurantId");
-		String restaurantPw = request.getParameter("restaurantPw");
+		String restaurantId = request.getParameter("id");
+		String restaurantPw = request.getParameter("password");
 		
 		try {
 			RestaurantManager manager = RestaurantManager.getInstance();
@@ -23,13 +22,14 @@ public class RestaurantLoginController implements Controller {
 			session.setAttribute("userId", restaurant.getRestaurantId());
 			session.setAttribute("userType", "restaurant");  // 회원 유형 구분용 (리뷰어 또는 식당)
 			
-			return "redirect:/미정";
+			return "redirect:/restaurant/main";
 			
 		} catch (Exception e) {
+			e.printStackTrace(); 
 			request.setAttribute("loginFailed", true);
 			request.setAttribute("exception", e);
 			
-			return "/UserLogin/LoginForStore.jsp"; 
+			return "/userlogin/LoginForRestaurant.jsp"; 
 		}
 	}
 

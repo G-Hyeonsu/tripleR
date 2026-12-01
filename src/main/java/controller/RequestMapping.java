@@ -5,6 +5,8 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import controller.restaurant.RestaurantLoginController;
+import controller.restaurant.RestaurantMainController;
 import controller.reviewer.*;
 
 public class RequestMapping {
@@ -15,7 +17,10 @@ public class RequestMapping {
 
     public void initMapping() {
     	mappings.put("/reviewer/login", new ReviewerLoginController());
+    	mappings.put("/restaurant/login", new RestaurantLoginController());
+    	
     	mappings.put("/reviewer/main", new ReviewerMainController());
+    	mappings.put("/restaurant/main", new RestaurantMainController());
     	
 //        mappings.put("/", new ForwardController("index.jsp"));
 //        mappings.put("/user/login/form", new ForwardController("/user/loginForm.jsp"));

@@ -36,6 +36,11 @@ public class RestaurantManager {
     	
     	return restaurant;
     }
+    
+    // ID로 가게 조회
+    public Restaurant findById(String restaurantId) {
+        return RestaurantDAO.findRestaurantById(restaurantId);
+    }
 
     
     public RestaurantDAO getRestaurantDAO() { 
