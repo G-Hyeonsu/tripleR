@@ -14,7 +14,8 @@ String errorMessage = (String) request.getAttribute("errorMessage");
 <body>
 	<main>
 		<div class="form-container">
-			<form class="signup-form" action="<%=ctx%>/restaurant/signup" method="post">
+			<form class="signup-form" action="<%=ctx%>/restaurant/signup"
+				method="post">
 				<h1>회원가입</h1>
 				<div class="form-group">
 					<label for="id">아이디</label> <input type="text" id="id" name="id"

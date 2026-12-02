@@ -15,11 +15,13 @@ String errorMessage = (String) request.getAttribute("errorMessage");
 <body>
 	<main>
 		<div class="form-container">
-			<form class="signup-form" action="<%=ctx%>/reviewer/signup" method="post" onsubmit="return checkPassword()">
+			<form class="signup-form" action="<%=ctx%>/reviewer/signup"
+				method="post" onsubmit="return checkPassword()">
 				<h1>리뷰어 회원가입</h1>
 				<div class="form-group">
 					<label for="id">아이디 <span class="required">*</span></label> <input
-						type="text" id="id" name="id" maxlength="20" pattern="[A-Za-z0-9]{4,20}" title="영문, 숫자 4~20자" required>
+						type="text" id="id" name="id" maxlength="20"
+						pattern="[A-Za-z0-9]{4,20}" title="영문, 숫자 4~20자" required>
 					<span class="hint">영문, 숫자 4~20자</span>
 				</div>
 
@@ -86,23 +88,5 @@ String errorMessage = (String) request.getAttribute("errorMessage");
 			</form>
 		</div>
 	</main>
-
-	<script>
-	// 생년월일은 오늘 이후 날짜 선택 불가
-	document.getElementById("birth").max = new Date().toISOString().slice(0, 10);
-
-	// 비밀번호 확인 일치 검사
-	const pw = document.getElementById("password");
-	const pw2 = document.getElementById("confirm-password");
-	const pwError = document.getElementById("pwError");
-
-	function checkPassword() {
-		const ok = pw.value === pw2.value;
-		pwError.classList.toggle("show", !ok);
-		if (!ok) pw2.focus();
-		return ok;
-	}
-	pw2.addEventListener("input", () => pwError.classList.toggle("show", pw2.value !== "" && pw.value !== pw2.value));
-</script>
 </body>
 </html>

@@ -16,10 +16,8 @@ import model.domain.Reviewer;
 
 @WebServlet("/reviewer/signup")
 public class ReviewerSignUpController extends HttpServlet {
-	private static final long serialVersionUID = 1L;
-
 	private static final String SIGNUP_FORM = "/userlogin/SignUpForReviewer.jsp";
-	private static final String LOGIN_PAGE = "/userlogin/LoginForReviewer.jsp";
+	private static final String LOGIN_URL = "/userlogin/LoginForReviewer.jsp";
 
 	private ReviewerDAO reviewerDAO = new ReviewerDAO();
 
@@ -38,7 +36,8 @@ public class ReviewerSignUpController extends HttpServlet {
 
 		String id = request.getParameter("id");
 		String name = request.getParameter("name");
-		String email = request.getParameter("email");
+		String emailPrefix = request.getParameter("emailPrefix");
+		String emailDomain = request.getParameter("emailDomain");
 		String password = request.getParameter("password");
 		String phone = request.getParameter("phoneNumber");
 		String birthStr = request.getParameter("birth");
@@ -47,29 +46,20 @@ public class ReviewerSignUpController extends HttpServlet {
 		Reviewer reviewer = new Reviewer();
 		reviewer.setReviewerId(id);
 		reviewer.setReviewerName(name);
-		reviewer.setEmail(email);
+		reviewer.setEmail(emailPrefix + "@" + emailDomain);
 		reviewer.setPassword(password);
 		reviewer.setPhone(phone);
 		reviewer.setBirth(LocalDate.parse(birthStr));
 		reviewer.setBlogUrl(blogUrl);
-
-		int result = 0;
+		
+		// DAO 호출
 		try {
-			result = reviewerDAO.insertReviewer(reviewer);
+			int signedUp = reviewerDAO.insertReviewer(reviewer);
+			if (signedUp == 1) {
+				response.sendRedirect(request.getContextPath() + LOGIN_URL + "?signup=success");
+			} 
 		} catch (Exception e) {
-			e.printStackTrace();
+			 e.printStackTrace();
 		}
-
-		if (result > 0) {
-			response.sendRedirect(request.getContextPath() + LOGIN_PAGE);
-		} else {
-			backToForm(request, response, "회원가입에 실패했습니다. 다시 시도해 주세요.");
-		}
-	}
-
-	private void backToForm(HttpServletRequest request, HttpServletResponse response, String message)
-			throws ServletException, IOException {
-		request.setAttribute("errorMessage", message);
-		request.getRequestDispatcher(SIGNUP_FORM).forward(request, response);
 	}
 }

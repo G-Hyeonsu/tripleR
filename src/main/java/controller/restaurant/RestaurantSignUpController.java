@@ -1,10 +1,8 @@
 package controller.restaurant;
 
 import java.io.IOException;
-import controller.Controller;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -14,8 +12,6 @@ import model.domain.Restaurant;
 
 @WebServlet("/restaurant/signup")
 public class RestaurantSignUpController extends HttpServlet {
-	private static final long serialVersionUID = 1L;
-
 	private static final String SIGNUP_FORM = "/userlogin/SignUpForRestaurant.jsp";
 	private static final String LOGIN_URL = "/userlogin/LoginForRestaurant.jsp";
 	
@@ -56,19 +52,9 @@ public class RestaurantSignUpController extends HttpServlet {
 			
 			if (signedUp == 1) {
 				response.sendRedirect(request.getContextPath() + LOGIN_URL + "?signup=success");
-			} else {
-				backToForm(request, response, "회원가입에 실패했습니다. 다시 시도해주세요.");
 			}
 		} catch (Exception e) {
 			 e.printStackTrace();
-				e.printStackTrace();
-				backToForm(request, response, "서버 오류가 발생했습니다. 다시 시도해주세요.");
 		}
-	}
-
-	private void backToForm(HttpServletRequest request, HttpServletResponse response, String message)
-			throws ServletException, IOException {
-		request.setAttribute("errorMessage", message);
-		request.getRequestDispatcher(SIGNUP_FORM).forward(request, response);
 	}
 }
