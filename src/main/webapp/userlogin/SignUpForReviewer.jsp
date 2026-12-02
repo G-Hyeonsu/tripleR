@@ -15,15 +15,11 @@ String errorMessage = (String) request.getAttribute("errorMessage");
 <body>
 	<main>
 		<div class="form-container">
-			<form class="signup-form" action="<%=ctx%>/reviewer/signup"
-				method="post" onsubmit="return checkPassword()">
+			<form class="signup-form" action="<%=ctx%>/reviewer/signup" method="post" onsubmit="return checkPassword()">
 				<h1>리뷰어 회원가입</h1>
-
-
 				<div class="form-group">
 					<label for="id">아이디 <span class="required">*</span></label> <input
-						type="text" id="id" name="id" maxlength="20"
-						pattern="[A-Za-z0-9]{4,20}" title="영문, 숫자 4~20자" required>
+						type="text" id="id" name="id" maxlength="20" pattern="[A-Za-z0-9]{4,20}" title="영문, 숫자 4~20자" required>
 					<span class="hint">영문, 숫자 4~20자</span>
 				</div>
 

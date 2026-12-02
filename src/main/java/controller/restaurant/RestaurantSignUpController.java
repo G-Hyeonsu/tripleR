@@ -1,9 +1,10 @@
 package controller.restaurant;
 
 import java.io.IOException;
-
+import controller.Controller;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -16,8 +17,8 @@ public class RestaurantSignUpController extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 
 	private static final String SIGNUP_FORM = "/userlogin/SignUpForRestaurant.jsp";
-	private static final String LOGIN_URL = "/restaurant/login";
-
+	private static final String LOGIN_URL = "/userlogin/LoginForRestaurant.jsp";
+	
 	private RestaurantDAO restaurantDAO = new RestaurantDAO();
 
 	@Override
@@ -31,14 +32,14 @@ public class RestaurantSignUpController extends HttpServlet {
 			throws ServletException, IOException {
 		request.setCharacterEncoding("UTF-8");
 
-		String id = trim(request.getParameter("id"));
+		String id = request.getParameter("id");
 		String password = request.getParameter("password");
-		String restaurantName = trim(request.getParameter("restaurantName"));
-		String ownerName = trim(request.getParameter("name"));
-		String phone = trim(request.getParameter("phoneNumber"));
-		String emailPrefix = trim(request.getParameter("emailPrefix"));
-		String emailDomain = trim(request.getParameter("emailDomain"));
-		String address = trim(request.getParameter("address"));
+		String restaurantName = request.getParameter("restaurantName");
+		String ownerName = request.getParameter("name");
+		String phone = request.getParameter("phoneNumber");
+		String emailPrefix = request.getParameter("emailPrefix");
+		String emailDomain = request.getParameter("emailDomain");
+		String address = request.getParameter("address");
 
 		Restaurant restaurant = new Restaurant();
 		restaurant.setRestaurantId(id);
@@ -48,20 +49,26 @@ public class RestaurantSignUpController extends HttpServlet {
 		restaurant.setPhone(phone);
 		restaurant.setEmail(emailPrefix + "@" + emailDomain);
 		restaurant.setAddress(address);
-
+		
+		// DAO 호출
+		try {
+			int signedUp = restaurantDAO.insertRestaurant(restaurant);
+			
+			if (signedUp == 1) {
+				response.sendRedirect(request.getContextPath() + LOGIN_URL + "?signup=success");
+			} else {
+				backToForm(request, response, "회원가입에 실패했습니다. 다시 시도해주세요.");
+			}
+		} catch (Exception e) {
+			 e.printStackTrace();
+				e.printStackTrace();
+				backToForm(request, response, "서버 오류가 발생했습니다. 다시 시도해주세요.");
+		}
 	}
 
 	private void backToForm(HttpServletRequest request, HttpServletResponse response, String message)
 			throws ServletException, IOException {
 		request.setAttribute("errorMessage", message);
 		request.getRequestDispatcher(SIGNUP_FORM).forward(request, response);
-	}
-
-	private String trim(String s) {
-		return (s == null) ? null : s.trim();
-	}
-
-	private boolean isEmpty(String s) {
-		return s == null || s.trim().isEmpty();
 	}
 }
