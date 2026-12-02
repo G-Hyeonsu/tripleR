@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import controller.restaurant.RestaurantLoginController;
 import controller.restaurant.RestaurantMainController;
 import controller.reviewer.*;
+import controller.reservation.*;
 
 public class RequestMapping {
     private static final Logger logger = LoggerFactory.getLogger(DispatcherServlet.class);
@@ -21,6 +22,9 @@ public class RequestMapping {
     	
     	mappings.put("/reviewer/main", new ReviewerMainController());
     	mappings.put("/restaurant/main", new RestaurantMainController());
+    	
+    	mappings.put("/restaurant/reservation/create", new ReservationCreateController());
+    	
     	
 //        mappings.put("/", new ForwardController("index.jsp"));
 //        mappings.put("/user/login/form", new ForwardController("/user/loginForm.jsp"));
