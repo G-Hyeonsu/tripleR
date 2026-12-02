@@ -71,7 +71,8 @@ public class ReservationDAO {
 	
 	// 상태별 예약 조회
 	public List<Reservation> findReservationByStatus(String reservationStatus) {
-		String sql =  "SELECT * FROM reservation WHERE reservation_status = ?";
+		String sql =  "SELECT * FROM reservation WHERE reservation_status = ? "
+					+ "ORDER BY reservation_date";
 		jdbcUtil.setSqlAndParameters(sql, new Object[] {reservationStatus});
 		List<Reservation> list = new ArrayList<Reservation>();
 		try {
