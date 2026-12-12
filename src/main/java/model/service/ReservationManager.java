@@ -1,20 +1,22 @@
 package model.service;
 import java.sql.SQLException;
 
-
 import java.util.*;
 import model.dao.*;
 import model.domain.*;
+import model.util.JDBCUtil;
 
 public class ReservationManager {
 	private static ReservationManager reservationMan = new ReservationManager();
 	private ReservationDAO reservationDAO;
 	private RestaurantDAO restaurantDAO; 
+	private ReviewDAO reviewDAO;
 	
 	private ReservationManager() {
 	    try {
 			reservationDAO = new ReservationDAO();
 			restaurantDAO = new RestaurantDAO();
+			reviewDAO = new ReviewDAO();
 	    } catch(Exception e) {
 	    	e.printStackTrace();
 	    }
@@ -49,4 +51,33 @@ public class ReservationManager {
 		
 		return reservationMap;
 	}
+	
+	public int completeVisitAndCreateReview(int reservationId) {
+		JDBCUtil jdbcUtil = new JDBCUtil();
+		try {
+			int updated = reservationDAO.updateReservationStatus(reservationId, "A", "V", jdbcUtil);
+			if (updated == 0) {
+				jdbcUtil.rollback();
+				return 0;
+			}
+			
+			int inserted = reviewDAO.insertReview(reservationId, jdbcUtil);
+			if (inserted == 0) {
+				jdbcUtil.rollback();
+				return 0;
+			}
+			
+			jdbcUtil.commit();
+			return 1;
+		} catch (Exception e) {
+			jdbcUtil.rollback();
+			e.printStackTrace();
+			return 0;
+		} finally {
+			jdbcUtil.close();
+		}
+		
+	}
+	
+	
 }

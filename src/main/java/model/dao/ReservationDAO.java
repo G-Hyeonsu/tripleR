@@ -194,6 +194,17 @@ public class ReservationDAO {
 		return 0;
 	}
 	
+	// 예약 상태 수정 (트랜잭션용)
+	// : 트랜잭션 제어(commit, rollback, close)를 이 메서드에서 처리하지 않고 호출한 Manager가 처리함
+	// : fromStatus인 예약만 toStatus로 변경 
+	public int updateReservationStatus(int reservationId, String fromStatus, String toStatus, JDBCUtil jdbcUtil) throws Exception {
+	    String sql = "UPDATE reservation SET reservation_status = ? "
+	               + "WHERE reservation_id = ? AND reservation_status = ?";
+	    Object[] param = new Object[] { toStatus, reservationId, fromStatus };
+	    jdbcUtil.setSqlAndParameters(sql, param);
+	    return jdbcUtil.executeUpdate();  
+	}
+	
 	// 예약 삭제
 	// : 예약 삭제 시 해당 예약의 reservation_id를 PK로 참조하는 Review와 ReviewerScore를 함께 삭제해야함(ON DELETE CASCADE)
 	public int deleteReservation(String reservationId) {

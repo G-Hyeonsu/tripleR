@@ -24,7 +24,7 @@ public class RequestMapping {
     	mappings.put("/restaurant/main", new RestaurantMainController());
     	
     	mappings.put("/restaurant/reservation/create", new ReservationCreateController());
-    	
+    	mappings.put("/restaurant/reservation/visit", new ReservationVisitController());
     	
 //        mappings.put("/", new ForwardController("index.jsp"));
 //        mappings.put("/user/login/form", new ForwardController("/user/loginForm.jsp"));

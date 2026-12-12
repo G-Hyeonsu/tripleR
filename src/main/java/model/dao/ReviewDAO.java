@@ -16,30 +16,14 @@ public class ReviewDAO {
         jdbcUtil = new JDBCUtil();
     }
 
-    // 리뷰 최초 생성
+    // 리뷰 최초 생성 (트랜잭션용)
+    // : 트랜잭션 제어(commit, rollback, close)를 이 메서드에서 처리하지 않고 호출한 Manager가 처리함
     // : 리뷰어가 리뷰를 등록한 것이 아닌, 예약 생성 후 리뷰의 마감기한, 상태만 먼저 등록
-    public int insertReview(Review review) throws SQLException {
-        int result = 0;
+    public int insertReview(int reservationId, JDBCUtil jdbcUtil) throws Exception {
         String sql = "INSERT INTO review (reservation_id, rating, deadline, review_url, submitted, review_status) "
-                + "VALUES (?, NULL, ?, NULL, 'N', 'P')";
-
-        Object[] param = new Object[] {
-                review.getReservationId(),
-                review.getDeadline()
-        };
-
-        jdbcUtil.setSqlAndParameters(sql, param);
-
-        try {
-            result = jdbcUtil.executeUpdate();
-            jdbcUtil.commit();
-        } catch (Exception ex) {
-            jdbcUtil.rollback();
-            ex.printStackTrace();
-        } finally {
-            jdbcUtil.close();
-        }
-        return result;
+                   + "VALUES (?, NULL, SYSDATE + 7, NULL, 'N', 'P')";
+        jdbcUtil.setSqlAndParameters(sql, new Object[] { reservationId });
+        return jdbcUtil.executeUpdate(); 
     }
     
     // 리뷰 제출 
