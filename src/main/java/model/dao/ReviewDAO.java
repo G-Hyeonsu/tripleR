@@ -55,7 +55,7 @@ public class ReviewDAO {
     // : 식당 측에서 실행
     public int updateDeadline(int reservationId, LocalDateTime deadline) throws SQLException {
         int result = 0;
-        String sql = "UPDATE review SET deadline = ? WHERE reservation_id = ?";
+        String sql = "UPDATE review SET deadline = ? WHERE reservation_id = ? AND submitted = 'N'";
 
         Object[] param = new Object[] { deadline, reservationId };
 
