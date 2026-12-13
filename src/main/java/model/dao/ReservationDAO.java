@@ -205,6 +205,26 @@ public class ReservationDAO {
 	    return jdbcUtil.executeUpdate();  
 	}
 	
+	//예약 신청
+	// 리뷰어 아이디 등록, 상태 바꿈
+	public int applyReservation(int reservationId, String reviewerId) {
+		String sql = "UPDATE reservation SET reviewer_id = ?, reservation_status = 'apply' WHERE reservation_id = ?";
+		Object[] param = new Object[] { reviewerId, reservationId };
+		jdbcUtil.setSqlAndParameters(sql, param);
+
+		try {
+			int result = jdbcUtil.executeUpdate();
+			jdbcUtil.commit();
+			return result;
+		} catch (Exception ex) {
+			jdbcUtil.rollback();
+			ex.printStackTrace();
+		} finally {
+			jdbcUtil.close();
+		}
+		return 0;
+	}
+	
 	// 예약 삭제
 	// : 예약 삭제 시 해당 예약의 reservation_id를 PK로 참조하는 Review와 ReviewerScore를 함께 삭제해야함(ON DELETE CASCADE)
 	public int deleteReservation(int reservationId) {

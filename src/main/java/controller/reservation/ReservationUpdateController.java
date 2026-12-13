@@ -12,8 +12,6 @@ import model.service.ReservationManager;
 public class ReservationUpdateController implements Controller {
 	@Override
 	public String execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		Reservation reservation = new Reservation();
-
 		int reservationId = Integer.parseInt(request.getParameter("reservationId"));
 
 	    try {
@@ -34,7 +32,6 @@ public class ReservationUpdateController implements Controller {
 	        } catch(Exception e) {
 	            request.setAttribute("createFailed", true);
 	            request.setAttribute("exception", e);
-	            request.setAttribute("reservation", reservation);
 	            //실패시 돌아갈 페이지
 	            return "redirect:/restaurant/main?error=reservation update Error";
 	        }
