@@ -26,7 +26,7 @@ public class ReservationManager {
 	public int createReservation(Reservation reservation) throws SQLException {
 	        return reservationDAO.insertReservation(reservation);
 	}
-	
+	//R상태인 예약 정보 리스트 반환
 	public Map<Restaurant, List<Reservation>> findOpenReservationsByRestaurant() {
 		Map<Restaurant, List<Reservation>> reservationMap = new HashMap<>();
 		Map<String, Restaurant> restaurantCache = new HashMap<>();
@@ -79,5 +79,11 @@ public class ReservationManager {
 		
 	}
 	
+	//restaurant 아이디로 예약 찾기
+	public List<Reservation> findReservationsByRestaurant(String restaurantId) {
+		List<Reservation> reservationList = reservationDAO.findReservationByRestaurantId(restaurantId);
+
+		return reservationList;
+	}
 	
 }
