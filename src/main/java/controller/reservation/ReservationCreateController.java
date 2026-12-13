@@ -3,6 +3,7 @@ package controller.reservation;
 import controller.Controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import model.service.ReservationManager;
 import model.domain.Reservation;
 import java.time.LocalDateTime;
@@ -10,6 +11,8 @@ import java.time.*;
 
 public class ReservationCreateController implements Controller {
     public String execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
+    	HttpSession session = request.getSession();
+		String restaurantId = (String) session.getAttribute("userId");
     	Reservation reservation = new Reservation();
     	
     	String date = request.getParameter("date");
@@ -20,7 +23,7 @@ public class ReservationCreateController implements Controller {
 			LocalTime.parse(time)
 			);
         //reservation.setRestaurantId(request.getParameter("restaurantId"));
-        reservation.setRestaurantId("hyeonsu0213"); //일단 기존 이아디로 고정 
+        reservation.setRestaurantId(restaurantId); 
         reservation.setReservationDate(reservationDate);
         
         try {
