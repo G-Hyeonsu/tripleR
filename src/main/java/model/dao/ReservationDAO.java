@@ -20,10 +20,9 @@ public class ReservationDAO {
 	// : reservation_status는 기본 값 ‘R’로 등록
 	public int insertReservation(Reservation reservation) {
 		String sql = "INSERT INTO reservation (reservation_id, restaurant_id, reviewer_id, reservation_date, reservation_status) "
-				     + "VALUES (seq_reservation.NEXTVAL, ?, ?, ?, 'R')";
+				     + "VALUES (seq_reservation.NEXTVAL, ?, NULL, ?, 'R')";
 		Object[] param =  new Object[] {
 				reservation.getRestaurantId(),
-				reservation.getReviewerId(), 
 				reservation.getReservationDate() };
 		
 		jdbcUtil.setSqlAndParameters(sql, param);
@@ -243,4 +242,5 @@ public class ReservationDAO {
 		}
     	return 0;
     }
+
 }

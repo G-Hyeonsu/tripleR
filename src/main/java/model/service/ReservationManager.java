@@ -118,4 +118,40 @@ public class ReservationManager {
 			return 0;
 		}
 	}
+	
+	//예약 승인
+	public int approveReservation(int reservationId) {
+		try {
+			reservationDAO.updateReservationStatus(reservationId, "A");
+			return 1;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return 0;
+		}
+	}
+	//예약 거절
+	public int declineReservation(int reservationId) {
+		JDBCUtil jdbcUtil = new JDBCUtil();
+		try {
+			int updated = reservationDAO.updateReservationStatus(reservationId, "R", "D", jdbcUtil);
+			if (updated == 0) {
+				jdbcUtil.rollback();
+				return 0;
+			}
+			int inserted = reviewDAO.insertReview(reservationId, jdbcUtil);
+			if (inserted == 0) {
+				jdbcUtil.rollback();
+				return 0;
+			}
+			
+			jdbcUtil.commit();
+			return 1;
+		} catch (Exception e) {
+			jdbcUtil.rollback();
+			e.printStackTrace();
+			return 0;
+		} finally {
+			jdbcUtil.close();
+		}
+	}
 }
