@@ -107,4 +107,15 @@ public class ReservationManager {
 			return 0;
 		}
 	}
+	
+	//예약 신청
+	public int applyReservation(int reservationId, String reviewerId) {
+		try {
+			reservationDAO.applyReservation(reservationId, reviewerId);
+			return 1;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return 0;
+		}
+	}
 }

@@ -28,6 +28,10 @@ public class RequestMapping {
     	mappings.put("/restaurant/reservation/delete", new ReservationDeleteController());
     	//예약수정 mappings.put("/restaurant/reservation/update", new ReservationUpdateController());
     	
+    	//예약 신청(아직 JSP에 없음) 
+    	mappings.put("/reviewer/reservation/apply", new ReservationApplyController());
+    	
+    	
     	mappings.put("/restaurant/review/deadline", new ReviewDeadlineController());
     	
 //        mappings.put("/", new ForwardController("index.jsp"));
