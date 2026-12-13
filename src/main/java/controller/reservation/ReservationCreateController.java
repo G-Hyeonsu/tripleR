@@ -21,7 +21,6 @@ public class ReservationCreateController implements Controller {
 			);
         //reservation.setRestaurantId(request.getParameter("restaurantId"));
         reservation.setRestaurantId("hyeonsu0213"); //일단 기존 이아디로 고정 
-        reservation.setReviewerId("hyeonsu0213"); //처음 생성시 아무도 신청하지 않음
         reservation.setReservationDate(reservationDate);
         
         try {
