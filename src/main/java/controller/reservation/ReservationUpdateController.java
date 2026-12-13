@@ -1,46 +1,32 @@
 package controller.reservation;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-
+import controller.Controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.domain.Reservation;
 import model.service.ReservationManager;
 
-public class ReservationUpdateController {
+public class ReservationUpdateController implements Controller {
+	@Override
 	public String execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
 		Reservation reservation = new Reservation();
-		
 
-		String date = request.getParameter("date");
-		String time = request.getParameter("time");
-			
-		LocalDateTime reservationDate = LocalDateTime.of(
-				LocalDate.parse(date),
-				LocalTime.parse(time)
-				);
-	        //reservation.setRestaurantId(request.getParameter("restaurantId"));
-	        reservation.setRestaurantId("hyeonsu0213"); //일단 기존 이아디로 고정 
-	        reservation.setReviewerId("hyeonsu0213"); //처음 생성시 아무도 신청하지 않음
-	        reservation.setReservationDate(reservationDate);
-	        
-	        try {
-	            ReservationManager manager = ReservationManager.getInstance();
-	            int result = manager.createReservation(reservation);
+		int reservationId = Integer.parseInt(request.getParameter("reservationId"));
+
+	    try {
+	    	ReservationManager manager = ReservationManager.getInstance();
+	        int result = manager.deleteReservationById(reservationId);
 
 	            if (result > 0) {
-	                return "redirect:/restaurant/main?success=reservation create Success";
+	                return "redirect:/restaurant/main?success=reservation delete Success";
 	            } else {
-	                return "redirect:/restaurant/main?error=reservation create Failed";
+	                return "redirect:/restaurant/main?error=reservation delete Failed";
 	            }
 	        } catch(Exception e) {
 	            request.setAttribute("createFailed", true);
 	            request.setAttribute("exception", e);
 	            request.setAttribute("reservation", reservation);
 	            //실패시 돌아갈 페이지
-	            return "redirect:/restaurant/main?error=reservation create Error";
+	            return "redirect:/restaurant/main?error=reservation delete Error";
 	        }
 	}
 }

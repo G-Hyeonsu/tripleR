@@ -86,4 +86,14 @@ public class ReservationManager {
 		return reservationList;
 	}
 	
+	//예약 삭제
+	public int deleteReservationById(int reservationId) {
+		try {
+			reservationDAO.deleteReservation(reservationId);
+			return 1;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return 0;
+		}
+	}
 }

@@ -25,6 +25,7 @@ public class RequestMapping {
     	
     	mappings.put("/restaurant/reservation/create", new ReservationCreateController());
     	mappings.put("/restaurant/reservation/visit", new ReservationVisitController());
+    	mappings.put("/restaurant/reservation/delete", new ReservationUpdateController());
     	
     	mappings.put("/restaurant/review/deadline", new ReviewDeadlineController());
     	
