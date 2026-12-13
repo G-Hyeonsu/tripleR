@@ -1,6 +1,6 @@
 package model.service;
 import java.sql.SQLException;
-
+import java.time.LocalDateTime;
 import java.util.*;
 import model.dao.*;
 import model.domain.*;
@@ -90,6 +90,17 @@ public class ReservationManager {
 	public int deleteReservationById(int reservationId) {
 		try {
 			reservationDAO.deleteReservation(reservationId);
+			return 1;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return 0;
+		}
+	}
+	
+	//예약 수정
+	public int updateReservationById(int reservationId, LocalDateTime newDate) {
+		try {
+			reservationDAO.updateReservationDate(reservationId, newDate);
 			return 1;
 		} catch (Exception e) {
 			e.printStackTrace();
