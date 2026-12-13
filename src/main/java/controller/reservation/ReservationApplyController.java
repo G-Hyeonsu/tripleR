@@ -10,8 +10,10 @@ public class ReservationApplyController implements Controller {
 
 	@Override
 	public String execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
+		HttpSession session = request.getSession();
+		String reviewerId = (String) session.getAttribute("userId");
+		
 		int reservationId = Integer.parseInt(request.getParameter("reservationId"));
-		String reviewerId = "hyeonsu0213"; //임의의값 
 	    try {
 	    	ReservationManager manager = ReservationManager.getInstance();
 	        int result = manager.applyReservation(reservationId, reviewerId);

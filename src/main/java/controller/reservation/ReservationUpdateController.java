@@ -6,7 +6,6 @@ import java.time.LocalTime;
 import controller.Controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import model.domain.Reservation;
 import model.service.ReservationManager;
 
 public class ReservationUpdateController implements Controller {
