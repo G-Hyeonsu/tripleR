@@ -11,9 +11,9 @@ import java.time.*;
 
 public class ReservationCreateController implements Controller {
     public String execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
-    	HttpSession session = request.getSession();
-		String restaurantId = (String) session.getAttribute("userId");
-    	Reservation reservation = new Reservation();
+    	 HttpSession session = request.getSession();
+         String restaurantId = (String) session.getAttribute("userId");
+         Reservation reservation = new Reservation();
     	
     	String date = request.getParameter("date");
     	String time = request.getParameter("time");
@@ -22,7 +22,7 @@ public class ReservationCreateController implements Controller {
 			LocalDate.parse(date),
 			LocalTime.parse(time)
 			);
-        //reservation.setRestaurantId(request.getParameter("restaurantId"));
+
         reservation.setRestaurantId(restaurantId); 
         reservation.setReservationDate(reservationDate);
         
