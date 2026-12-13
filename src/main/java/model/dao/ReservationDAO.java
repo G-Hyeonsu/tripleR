@@ -207,7 +207,7 @@ public class ReservationDAO {
 	
 	// 예약 삭제
 	// : 예약 삭제 시 해당 예약의 reservation_id를 PK로 참조하는 Review와 ReviewerScore를 함께 삭제해야함(ON DELETE CASCADE)
-	public int deleteReservation(String reservationId) {
+	public int deleteReservation(int reservationId) {
 		String sql =  "DELETE FROM reservation WHERE reservation_id = ? ";   
 		jdbcUtil.setSqlAndParameters(sql,  new Object[] {reservationId});
 		
