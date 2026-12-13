@@ -4,9 +4,6 @@ import controller.Controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.service.ReservationManager;
-import model.domain.Reservation;
-import java.time.LocalDateTime;
-import java.time.*;
 
 public class ReservationDeleteController implements Controller {
     public String execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
