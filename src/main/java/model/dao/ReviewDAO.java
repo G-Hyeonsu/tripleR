@@ -16,9 +16,7 @@ public class ReviewDAO {
         jdbcUtil = new JDBCUtil();
     }
 
-    // 리뷰 최초 생성 (트랜잭션용)
-    // : 트랜잭션 제어(commit, rollback, close)를 이 메서드에서 처리하지 않고 호출한 Manager가 처리함
-    // : 리뷰어가 리뷰를 등록한 것이 아닌, 예약 생성 후 리뷰의 마감기한, 상태만 먼저 등록
+    // 리뷰 최초 생성 
     public int insertReview(int reservationId, JDBCUtil jdbcUtil) throws Exception {
         String sql = "INSERT INTO review (reservation_id, rating, deadline, review_url, submitted, review_status) "
                    + "VALUES (?, NULL, SYSDATE + 7, NULL, 'N', 'P')";
@@ -30,15 +28,18 @@ public class ReviewDAO {
     // 마감일 이내 제출: S
     // 마감일 이후 제출: E
     // 점수 반영은 ReviewManager에서 처리
-    public int submitReview(int reservationId, String reviewUrl, int rating, JDBCUtil jdbcUtil) 
-    		throws Exception {
-        String sql = 
-        		"UPDATE review SET review_url = ?, rating = ?, submitted = 'Y', "
-                   + "review_status = CASE WHEN SYSDATE <= deadline THEN 'S' ELSE 'E' END "
-                   + "WHERE reservation_id = ? AND submitted = 'N' AND deadline IS NOT NULL";
-        jdbcUtil.setSqlAndParameters(sql, new Object[] { reviewUrl, rating, reservationId });
+    public int submitReview(int reservationId, String reviewerId, String reviewUrl, int rating, JDBCUtil jdbcUtil)
+            throws Exception {
+        String sql =
+                "UPDATE review SET review_url = ?, rating = ?, submitted = 'Y', "
+                + "review_status = CASE WHEN SYSDATE <= deadline THEN 'S' ELSE 'E' END "
+                + "WHERE reservation_id = ? AND submitted = 'N' AND deadline IS NOT NULL "
+                + "AND reservation_id IN (SELECT reservation_id FROM reservation WHERE reviewer_id = ?)";
+        jdbcUtil.setSqlAndParameters(sql, new Object[] { reviewUrl, rating, reservationId, reviewerId });
         return jdbcUtil.executeUpdate();
     }
+
+
     
     // 제출 후 상태 확인용 
     public String getReviewStatus(int reservationId, JDBCUtil jdbcUtil) 
@@ -61,7 +62,16 @@ public class ReviewDAO {
 
     	jdbcUtil.setSqlAndParameters(sql, null);
 
-    	return jdbcUtil.executeUpdate();
+    	try {
+    		int result = jdbcUtil.executeUpdate();
+    		jdbcUtil.commit();
+    		return result;
+    	} catch (Exception ex) {
+    		jdbcUtil.rollback();
+    		throw ex;
+    	} finally {
+    		jdbcUtil.close();
+    	}
     }
 
 
