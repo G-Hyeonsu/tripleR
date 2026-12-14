@@ -26,30 +26,44 @@ public class ReviewDAO {
         return jdbcUtil.executeUpdate(); 
     }
     
-    // 리뷰 제출 
-    // : 리뷰어 측에서 실행
-    // : 리뷰 링크, 평점 등록
-    // : 마감 기한 내 작성 시 S(작성완료), 아닐 시 E(기한만료)
-    public int submitReview(int reservationId, String reviewUrl, int rating) throws SQLException {
-        int result = 0;
-        String sql = "UPDATE review "
-                + "SET review_url=?, rating=?, submitted='Y', review_status = CASE WHEN TRUNC(SYSDATE) <= TRUNC(deadline) "
-                + "THEN 'S' ELSE 'E' END "
-                + "WHERE reservation_id=? AND submitted='N'";
-
+    // 리뷰 URL 제출
+    // 마감일 이내 제출: S
+    // 마감일 이후 제출: E
+    // 점수 반영은 ReviewManager에서 처리
+    public int submitReview(int reservationId, String reviewUrl, int rating, JDBCUtil jdbcUtil) 
+    		throws Exception {
+        String sql = 
+        		"UPDATE review SET review_url = ?, rating = ?, submitted = 'Y', "
+                   + "review_status = CASE WHEN SYSDATE <= deadline THEN 'S' ELSE 'E' END "
+                   + "WHERE reservation_id = ? AND submitted = 'N' AND deadline IS NOT NULL";
         jdbcUtil.setSqlAndParameters(sql, new Object[] { reviewUrl, rating, reservationId });
-
-        try {
-            result = jdbcUtil.executeUpdate();
-            jdbcUtil.commit();
-        } catch (Exception ex) {
-            jdbcUtil.rollback();
-            ex.printStackTrace();
-        } finally {
-            jdbcUtil.close();
-        }
-        return result;
+        return jdbcUtil.executeUpdate();
     }
+    
+    // 제출 후 상태 확인용 
+    public String getReviewStatus(int reservationId, JDBCUtil jdbcUtil) 
+    		throws Exception {
+        jdbcUtil.setSqlAndParameters(
+            "SELECT review_status FROM review WHERE reservation_id = ?",
+            new Object[] { reservationId });
+        ResultSet rs = jdbcUtil.executeQuery();
+        return rs.next() ? rs.getString(1) : null;
+    }
+
+    // 마감일이 지났지만 제출하지 않은 리뷰를 E로 변경
+    public int expireUnsubmittedReviews() throws Exception {
+
+    	String sql =
+    			"UPDATE review SET review_status = 'E' " +
+    					"WHERE submitted = 'N' " +
+    					"AND review_status = 'P' " +
+    					"AND deadline < SYSDATE";
+
+    	jdbcUtil.setSqlAndParameters(sql, null);
+
+    	return jdbcUtil.executeUpdate();
+    }
+
 
     // 리뷰 마감일 수정 
     // : 식당 측에서 실행
