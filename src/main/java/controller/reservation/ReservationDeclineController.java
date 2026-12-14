@@ -17,7 +17,7 @@ public class ReservationDeclineController implements Controller {
 	            if (result > 0) {
 	            	  return "redirect:/restaurant/main?success=Success";
 	            } else {
-	            	 return "redirect:/restaurant/main?error=reservation Failed";
+	            	 return "redirect:/restaurant/main?error=decline Failed";
 	            }
 	        } catch(Exception e) {
 	            request.setAttribute("createFailed", true);

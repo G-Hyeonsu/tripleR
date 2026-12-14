@@ -243,4 +243,20 @@ public class ReservationDAO {
     	return 0;
     }
 
+	//예약 복제
+	public int copyReservation(int reservationId, JDBCUtil jdbcUtil) throws Exception {
+
+	    String sql = "INSERT INTO reservation "
+	               + "(reservation_id, restaurant_id, reviewer_id, "
+	               + "reservation_date, reservation_status) "
+	               + "SELECT seq_reservation.NEXTVAL, restaurant_id, NULL, "
+	               + "reservation_date, 'R' "
+	               + "FROM reservation "
+	               + "WHERE reservation_id = ? "
+	               + "AND reservation_status = 'R'";
+
+	    jdbcUtil.setSqlAndParameters(sql, new Object[] { reservationId });
+
+	    return jdbcUtil.executeUpdate();
+	}
 }
