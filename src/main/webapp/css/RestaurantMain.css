@@ -177,3 +177,117 @@ h2 {
 	padding: 10px;
 	border-radius: 5px;
 }
+
+/* ===== 예약 관리 화면 (예약 만들기 위, 만들어진 예약 아래로 넓게) ===== */
+.madeReservation, .makeReservation {
+	float: none;
+	width: 100%;
+	min-height: 0;
+	margin-right: 0;
+	margin-bottom: 20px;
+}
+
+.makeReservation input {
+	padding: 8px;
+	border: 1px solid #FF7012;
+	border-radius: 5px;
+	margin-right: 10px;
+}
+
+/* 만들어진 예약 표 */
+.reservation-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.reservation-table th {
+	background-color: #FFF0E5;
+	padding: 8px;
+	border-bottom: 2px solid #FF7012;
+}
+
+.reservation-table td {
+	padding: 8px;
+	text-align: center;
+	border-bottom: 1px solid #eee;
+}
+
+.reservation-table form {
+	margin: 0;
+}
+
+.inline-form {
+	display: inline;
+}
+
+/* 예약 상태 글자 색 */
+.status-open {
+	color: #FF7012;
+	font-weight: bold;
+}
+
+.status-request {
+	color: blue;
+	font-weight: bold;
+}
+
+.status-done {
+	color: green;
+}
+
+.status-end {
+	color: #aaa;
+}
+
+/* 승인, 거절, 방문 완료, 마감일 변경 버튼 */
+.small-btn {
+	background-color: #FF7012;
+	color: white;
+	border: none;
+	border-radius: 5px;
+	padding: 5px 10px;
+	cursor: pointer;
+	font-size: 13px;
+}
+
+.small-btn.green {
+	background-color: green;
+}
+
+.small-btn.gray {
+	background-color: #aaa;
+}
+
+/* 삭제 버튼 */
+.delete-btn {
+	background-color: white;
+	color: red;
+	border: 1px solid red;
+	border-radius: 5px;
+	padding: 4px 10px;
+	cursor: pointer;
+}
+
+.delete-btn:hover {
+	background-color: red;
+	color: white;
+}
+
+/* 방문 완료된 예약의 리뷰 정보 */
+.review-info {
+	margin: 0 0 5px 0;
+	font-size: 13px;
+}
+
+.review-info a {
+	color: #FF7012;
+}
+
+.deadline-form input {
+	padding: 3px;
+	border: 1px solid #FF7012;
+	border-radius: 5px;
+	font-size: 12px;
+	margin-bottom: 3px;
+}

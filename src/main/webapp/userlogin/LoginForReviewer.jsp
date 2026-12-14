@@ -9,7 +9,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>리뷰어 로그인 | tripleR</title>
+<title>리뷰어 로그인</title>
 <link rel="stylesheet" href="<%= ctx %>/css/Login.css">
 </head>
 <body>
