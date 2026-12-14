@@ -132,18 +132,17 @@ public class ReservationManager {
 	//예약 거절
 	public int declineReservation(int reservationId) {
 		JDBCUtil jdbcUtil = new JDBCUtil();
-		try {
+		try {	
+			int inserted = reservationDAO.copyReservation(reservationId, jdbcUtil);
+			if (inserted == 0) {
+				jdbcUtil.rollback();
+				return 0;
+			}
 			int updated = reservationDAO.updateReservationStatus(reservationId, "R", "D", jdbcUtil);
 			if (updated == 0) {
 				jdbcUtil.rollback();
 				return 0;
 			}
-			int inserted = reviewDAO.insertReview(reservationId, jdbcUtil);
-			if (inserted == 0) {
-				jdbcUtil.rollback();
-				return 0;
-			}
-			
 			jdbcUtil.commit();
 			return 1;
 		} catch (Exception e) {

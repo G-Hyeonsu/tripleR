@@ -30,6 +30,8 @@ public class RequestMapping {
     	
     	//예약 신청(아직 JSP에 없음) 
     	mappings.put("/reviewer/reservation/apply", new ReservationApplyController());
+    	mappings.put("/restaurant/reservation/approve", new ReservationApproveController());
+    	mappings.put("/restaurant/reservation/decline", new ReservationDeclineController());
     	
     	
     	mappings.put("/restaurant/review/deadline", new ReviewDeadlineController());
