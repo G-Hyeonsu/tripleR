@@ -3,6 +3,7 @@
 <%@ page import="java.util.*" %>
 <%@ page import="java.time.*" %>
 <%@ page import="model.domain.*" %>
+<!-- 가게 아이디 정보 넘어가도록 -->
 <%
 	// 처음 들어오면 컨트롤러(/restaurant/main)에서 정보를 가져온 다음 다시 이 페이지로 돌아옴
 	if (request.getAttribute("mainLoaded") == null) {

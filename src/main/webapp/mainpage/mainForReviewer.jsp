@@ -3,31 +3,65 @@
 <%@ page import="java.util.*" %>
 <%@ page import="java.time.*" %>
 <%@ page import="model.domain.*" %>
+<%@ page import="model.dao.ReviewDAO" %>
 <%
-	// 처음 들어오면 컨트롤러(/reviewer/main)에서 데이터를 가져온 다음 다시 이 페이지로 돌아옴
 	if (request.getAttribute("mainLoaded") == null) {
-		request.getRequestDispatcher("/reviewer/main").forward(request, response);
+		request.getRequestDispatcher("/restaurant/main").forward(request, response);
 		return;
 	}
 
-	Reviewer reviewer = (Reviewer) session.getAttribute("loginReviewer");
+	Restaurant restaurant = (Restaurant) request.getAttribute("restaurant");
+	List<Reservation> reservationList = (List<Reservation>) request.getAttribute("reservationList");
+	if (reservationList == null) {
+		reservationList = new ArrayList<Reservation>();
+	}
 
-	// 컨트롤러가 넘겨준 식당별 예약 목록
-	Map<Restaurant, List<Reservation>> openReservations = (Map<Restaurant, List<Reservation>>) request.getAttribute("openReservations");
+	for (int i = 0; i < reservationList.size() - 1; i++) {
+		for (int j = 0; j < reservationList.size() - 1 - i; j++) {
+			Reservation a = reservationList.get(j);
+			Reservation b = reservationList.get(j + 1);
+			if (a.getReservationDate().isAfter(b.getReservationDate())) {
+				reservationList.set(j, b);
+				reservationList.set(j + 1, a);
+			}
+		}
+	}
 
-	// 주소창으로 넘어온 값들
-	String selectedId = request.getParameter("restaurantId");      
-	String monthParam = request.getParameter("month");              
-	String selectedDate = request.getParameter("date");             
+	List<Review> reviewList = new ReviewDAO().getReviewListByRestaurantId(restaurant.getRestaurantId());
+	if (reviewList == null) {
+		reviewList = new ArrayList<Review>();
+	}
 
-	String pageUrl = request.getContextPath() + "/mainpage/mainForReviewer.jsp";
+	String success = request.getParameter("success");
+	String error = request.getParameter("error");
+
+	String tab = request.getParameter("tab");
+	boolean showInfo = false;
+	if (tab != null && tab.equals("info")) {
+		showInfo = true;
+	}
+
+	String page1Display = "block";
+	String page2Display = "none";
+	String menu1Class = "menu-btn selected";
+	String menu2Class = "menu-btn";
+	if (showInfo) {
+		page1Display = "none";
+		page2Display = "block";
+		menu1Class = "menu-btn";
+		menu2Class = "menu-btn selected";
+	}
+
+	String today = LocalDate.now().toString();
+
+	String ctx = request.getContextPath();
 %>
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
-<title>리뷰어 페이지</title>
-<link rel="stylesheet" href="<%= request.getContextPath() %>/css/ReviewerMain.css">
+<title>사장님 페이지</title>
+<link rel="stylesheet" href="<%= ctx %>/css/RestaurantMain.css">
 </head>
 <body>
 
@@ -35,267 +69,358 @@
 	<div class="header">
 		<h1 class="logo">tripleR</h1>
 		<div class="header-right">
-			어서오세요, <b><%= reviewer.getReviewerName() %></b>님!
-			<a href="<%= request.getContextPath() %>/logout?type=reviewer" class="logout-btn">로그아웃</a>
+			<b><%= restaurant.getRestaurantName() %></b> 사장님 안녕하세요!
+			<a href="<%= ctx %>/logout?type=restaurant" class="logout-btn">로그아웃</a>
 		</div>
 	</div>
 
 	<!-- 메뉴 -->
 	<div class="menu">
-		<button type="button" id="menu1" class="menu-btn selected" onclick="showMenu(1)">체험단 찾기</button>
-		<button type="button" id="menu2" class="menu-btn" onclick="showMenu(2)">내 신청 내역</button>
-		<button type="button" id="menu3" class="menu-btn" onclick="showMenu(3)">내 프로필</button>
+		<button type="button" id="menu1" class="<%= menu1Class %>" onclick="showMenu(1)">예약 관리</button>
+		<button type="button" id="menu2" class="<%= menu2Class %>" onclick="showMenu(2)">가게 정보 관리</button>
 	</div>
 
 	<div class="content">
 
-		<!-- 올라온 예약 목록 -->
-		<div id="page1" class="searchPage">
+		<!-- 예약 관리 -->
+		<div id="page1" style="display: <%= page1Display %>;">
 
-			<div class="search-box">
-
-				<!-- 왼쪽 : 식당 목록 -->
-				<div class="left-box">
-					<h2>체험단 모집 중인 식당</h2>
-					<p class="list-help">식당을 누르면 예약 가능한 날짜와 시간을 볼 수 있어요.</p>
 <%
-	int count = 0;   // 화면에 보여준 식당 수
-	Restaurant selectedRestaurant = null;        
-	List<Reservation> selectedSlots = null;      
-
-	if (openReservations != null) {
-		for (Restaurant r : openReservations.keySet()) {
-			List<Reservation> slots = openReservations.get(r);
-
-			// 선택한 식당 찾기
-			if (r.getRestaurantId().equals(selectedId)) {
-				selectedRestaurant = r;
-				selectedSlots = slots;
-			}
-
-			String address = r.getAddress();
-			if (address == null) {
-				address = "";
-			}
-			count++;
-
-			// 가장 빠른 예약 날짜 (컨트롤러에서 날짜순으로 정렬해서 첫번째가 가장 빠름)
-			LocalDateTime first = slots.get(0).getReservationDate();
-			String firstText = first.getMonthValue() + "월 " + first.getDayOfMonth() + "일";
-
-			// 선택한 식당이면 다른 색으로 표시
-			String boxClass = "restaurant-box";
-			if (r.getRestaurantId().equals(selectedId)) {
-				boxClass = "restaurant-box selected";
-			}
+	if (!showInfo && success != null) {
 %>
-					<div class="<%= boxClass %>">
-						<a href="<%= pageUrl %>?restaurantId=<%= r.getRestaurantId() %>">
-							<p class="restaurant-name"><%= r.getRestaurantName() %></p>
-							<p class="restaurant-address"><%= address %></p>
-							<p class="restaurant-info">예약 가능 시간 <%= slots.size() %>개 / 가장 빠른 날짜 <%= firstText %></p>
-						</a>
-					</div>
+			<p class="success-msg"><%= success %></p>
 <%
-		}
 	}
-
-	if (count == 0) {
+	if (!showInfo && error != null) {
 %>
-					<p class="no-data">아직 식당이 올린 체험단 예약이 없습니다.</p>
+			<p class="error-msg"><%= error %></p>
 <%
 	}
 %>
-				</div>
 
-				<!-- 오른쪽 : 선택한 식당의 달력 -->
-				<div class="right-box">
+			<!-- 예약 만들기 -->
+			<div class="makeReservation">
+				<h2>예약 만들기</h2>
+				<p class="help">리뷰어가 체험하러 올 수 있는 날짜와 시간을 정해주세요.
+					같은 날에 여러 시간을 열고 싶으면 시간을 바꿔서 여러 번 만들면 됩니다.</p>
+
+				<form action="<%= ctx %>/restaurant/reservation/create" method="post" onsubmit="return checkReservation()">
+					날짜 <input type="date" name="date" id="resDate" min="<%= today %>" required>
+					시간 <input type="time" name="time" id="resTime" required>
+					<button type="submit" class="btn">예약 만들기</button>
+				</form>
+			</div>
+
+			<!-- 만들어진 예약 -->
+			<div class="madeReservation">
+				<h2>만들어진 예약</h2>
 <%
-	if (selectedRestaurant == null) {
+	if (reservationList.size() == 0) {
 %>
-					<p class="no-data">왼쪽에서 식당을 선택하면<br>예약 가능한 날짜를 볼 수 있어요.</p>
+				<p class="no-data">아직 만든 예약이 없습니다.<br>위에서 예약을 만들어보세요.</p>
 <%
 	} else {
-		// 1) 달력에 보여줄 달 정하기 (주소에 month가 없으면 가장 빠른 예약이 있는 달)
-		int year;
-		int month;
-		if (monthParam != null && !monthParam.equals("")) {
-			String[] parts = monthParam.split("-");
-			year = Integer.parseInt(parts[0]);
-			month = Integer.parseInt(parts[1]);
-		} else {
-			year = selectedSlots.get(0).getReservationDate().getYear();
-			month = selectedSlots.get(0).getReservationDate().getMonthValue();
-		}
-
-		LocalDate firstDay = LocalDate.of(year, month, 1);   // 이번 달 1일
-		int lastDay = firstDay.lengthOfMonth();               // 이번 달 마지막 날
-		int blank = firstDay.getDayOfWeek().getValue() % 7;   // 1일 앞의 빈칸 수 (일요일=0, 월요일=1 ...)
-
-		// 이전 달, 다음 달
-		LocalDate prev = firstDay.minusMonths(1);
-		LocalDate next = firstDay.plusMonths(1);
-		String prevMonth = prev.getYear() + "-" + prev.getMonthValue();
-		String nextMonth = next.getYear() + "-" + next.getMonthValue();
-
-		// 달력 링크에 공통으로 붙는 주소
-		String baseUrl = pageUrl + "?restaurantId=" + selectedRestaurant.getRestaurantId();
 %>
-					<h2><%= selectedRestaurant.getRestaurantName() %></h2>
-					<p class="restaurant-address"><%= selectedRestaurant.getAddress() %></p>
-					<p class="restaurant-address">전화번호 : <%= selectedRestaurant.getPhone() %></p>
-
-					<!-- 달력 위쪽 (이전 달 / 현재 달 / 다음 달) -->
-					<div class="calendar-title">
-						<a href="<%= baseUrl %>&month=<%= prevMonth %>">&lt; 이전</a>
-						<span><%= year %>년 <%= month %>월</span>
-						<a href="<%= baseUrl %>&month=<%= nextMonth %>">다음 &gt;</a>
-					</div>
-
-					<!-- 달력 -->
-					<table class="calendar">
-						<tr>
-							<th class="sunday">일</th>
-							<th>월</th>
-							<th>화</th>
-							<th>수</th>
-							<th>목</th>
-							<th>금</th>
-							<th class="saturday">토</th>
-						</tr>
-						<tr>
+				<table class="reservation-table">
+					<tr>
+						<th>번호</th>
+						<th>날짜</th>
+						<th>시간</th>
+						<th>리뷰어</th>
+						<th>상태</th>
+						<th>처리</th>
+						<th>삭제</th>
+					</tr>
 <%
-		// 1일 앞 빈칸
-		for (int i = 0; i < blank; i++) {
-%>
-							<td></td>
-<%
-		}
+		for (int i = 0; i < reservationList.size(); i++) {
+			Reservation r = reservationList.get(i);
 
-		// 1일 ~ 마지막 날
-		for (int day = 1; day <= lastDay; day++) {
-			LocalDate thisDate = LocalDate.of(year, month, day);
+			String date = r.getReservationDate().toLocalDate().toString();
+			String time = r.getReservationDate().toLocalTime().toString();
 
-			// 이 날짜에 예약 가능한 시간이 있는지 확인
-			boolean hasSlot = false;
-			for (Reservation s : selectedSlots) {
-				if (s.getReservationDate().toLocalDate().equals(thisDate)) {
-					hasSlot = true;
-				}
+			String reviewerText = "-";
+			if (r.getReviewerId() != null) {
+				reviewerText = r.getReviewerId();
 			}
 
-			if (hasSlot) {
-				String tdClass = "can-reserve";
-				if (thisDate.toString().equals(selectedDate)) {
-					tdClass = "can-reserve selected-date";
+			String status = r.getReservationStatus();
+			String statusText = "";
+			String statusClass = "";
+			if ("R".equals(status) && r.getReviewerId() == null) {
+				statusText = "모집 중";
+				statusClass = "status-open";
+				if (r.getReservationDate().isBefore(LocalDateTime.now())) {
+					statusText = "기간 지남";
+					statusClass = "status-end";
+				}
+			} else if ("R".equals(status)) {
+				statusText = "신청 들어옴";
+				statusClass = "status-request";
+			} else if ("A".equals(status)) {
+				statusText = "승인 (방문 예정)";
+				statusClass = "status-done";
+			} else if ("D".equals(status)) {
+				statusText = "거절";
+				statusClass = "status-end";
+			} else if ("V".equals(status)) {
+				statusText = "방문 완료";
+				statusClass = "status-done";
+			} else if ("C".equals(status)) {
+				statusText = "취소";
+				statusClass = "status-end";
+			}
+
+			// 방문 완료된 예약이면 리뷰 정보 찾기
+			Review review = null;
+			for (int k = 0; k < reviewList.size(); k++) {
+				if (reviewList.get(k).getReservationId() == r.getReservationId()) {
+					review = reviewList.get(k);
+				}
+			}
+%>
+					<tr>
+						<td><%= i + 1 %></td>
+						<td><%= date %></td>
+						<td><%= time %></td>
+						<td><%= reviewerText %></td>
+						<td class="<%= statusClass %>"><%= statusText %></td>
+						<td class="action-cell">
+<%
+			if ("R".equals(status) && r.getReviewerId() != null) {
+				// 신청이 들어온 예약 → 승인 / 거절
+%>
+							<form action="<%= ctx %>/restaurant/reservation/approve" method="post" class="inline-form">
+								<input type="hidden" name="reservationId" value="<%= r.getReservationId() %>">
+								<button type="submit" class="small-btn green">승인</button>
+							</form>
+							<form action="<%= ctx %>/restaurant/reservation/decline" method="post" class="inline-form"
+								onsubmit="return confirm('<%= reviewerText %>님의 신청을 거절할까요?')">
+								<input type="hidden" name="reservationId" value="<%= r.getReservationId() %>">
+								<button type="submit" class="small-btn gray">거절</button>
+							</form>
+<%
+			} else if ("A".equals(status)) {
+				// 승인된 예약 → 리뷰어가 방문하면 방문 완료 처리 (리뷰 작성 기간이 시작됨)
+%>
+							<form action="<%= ctx %>/restaurant/reservation/visit" method="post" class="inline-form"
+								onsubmit="return confirm('방문 완료로 처리할까요?\n처리하면 리뷰 작성 기간(7일)이 시작됩니다.')">
+								<input type="hidden" name="reservationId" value="<%= r.getReservationId() %>">
+								<button type="submit" class="small-btn">방문 완료</button>
+							</form>
+<%
+			} else if ("V".equals(status) && review != null) {
+				// 방문 완료된 예약 → 리뷰 마감일 확인 / 변경
+				String deadlineText = "-";
+				String deadlineDate = "";
+				String deadlineTime = "";
+				if (review.getDeadline() != null) {
+					deadlineDate = review.getDeadline().toLocalDate().toString();
+					deadlineTime = review.getDeadline().toLocalTime().toString();
+					deadlineText = deadlineDate + " " + deadlineTime;
+				}
+
+				String reviewStatusText = "작성 대기";
+				if ("S".equals(review.getReviewStatus())) {
+					reviewStatusText = "작성 완료";
+				} else if ("E".equals(review.getReviewStatus())) {
+					reviewStatusText = "기한 만료";
 				}
 %>
-							<td class="<%= tdClass %>">
-								<a href="<%= baseUrl %>&month=<%= year %>-<%= month %>&date=<%= thisDate %>"><%= day %></a>
-							</td>
+							<p class="review-info">리뷰 : <b><%= reviewStatusText %></b><br>마감 : <%= deadlineText %></p>
 <%
+				if (review.getReviewUrl() != null) {
+%>
+							<p class="review-info"><a href="<%= review.getReviewUrl() %>" target="_blank">리뷰 글 보기</a></p>
+<%
+				}
+				if ("P".equals(review.getReviewStatus())) {
+					// 아직 리뷰를 안 썼을 때만 마감일을 바꿀 수 있음
+%>
+							<form action="<%= ctx %>/restaurant/review/deadline" method="post" class="deadline-form">
+								<input type="hidden" name="reservationId" value="<%= r.getReservationId() %>">
+								<input type="date" name="date" value="<%= deadlineDate %>" min="<%= today %>" required>
+								<input type="time" name="time" value="<%= deadlineTime %>" required>
+								<button type="submit" class="small-btn">마감일 변경</button>
+							</form>
+<%
+				}
 			} else {
 %>
-							<td><%= day %></td>
+							-
 <%
 			}
-
-			// 토요일이 끝나면 다음 줄
-			if ((blank + day) % 7 == 0 && day != lastDay) {
 %>
-						</tr>
-						<tr>
+						</td>
+						<td>
+							<form action="<%= ctx %>/restaurant/reservation/delete" method="post"
+								onsubmit="return confirm('<%= date %> <%= time %> 예약을 삭제할까요?')">
+								<input type="hidden" name="reservationId" value="<%= r.getReservationId() %>">
+								<button type="submit" class="delete-btn">삭제</button>
+							</form>
+						</td>
+					</tr>
 <%
-			}
 		}
 %>
-						</tr>
-					</table>
-					<p class="calendar-help">* 주황색 날짜를 누르면 예약 가능한 시간을 볼 수 있어요.</p>
-
-					<!-- 선택한 날짜의 시간 목록 -->
+				</table>
+				<p class="help">* 모집 중인 예약은 리뷰어 메인 페이지에 바로 보입니다.<br>
+					* 진행 순서 : 모집 중 → 신청 들어옴(승인/거절) → 승인 → 방문 완료(리뷰 마감일 설정)</p>
 <%
-		if (selectedDate != null && !selectedDate.equals("")) {
-%>
-					<div class="time-box">
-						<h3><%= selectedDate %> 예약 가능 시간</h3>
-						<form onsubmit="return applyReservation()">
-<%
-			int timeCount = 0;
-			for (Reservation s : selectedSlots) {
-				if (s.getReservationDate().toLocalDate().toString().equals(selectedDate)) {
-					timeCount++;
-%>
-							<label class="time-item">
-								<input type="radio" name="reservationId" value="<%= s.getReservationId() %>">
-								<%= s.getReservationDate().toLocalTime() %>
-							</label>
-<%
-				}
-			}
-
-			if (timeCount == 0) {
-%>
-							<p class="no-data">이 날짜에는 예약 가능한 시간이 없습니다.</p>
-<%
-			} else {
-%>
-							<br>
-							<button type="submit" class="apply-btn">신청하기</button>
-<%
-			}
-%>
-						</form>
-					</div>
-<%
-		}
 	}
 %>
+			</div>
+
+		</div>
+
+		<div id="page2" style="display: <%= page2Display %>;">
+			<div class="restaurantInfo">
+				<h2>가게 정보</h2>
+
+				<!-- 수정 결과 메시지 -->
+<%
+	if (showInfo && success != null) {
+%>
+				<p class="success-msg"><%= success %></p>
+<%
+	}
+	if (showInfo && error != null) {
+%>
+				<p class="error-msg"><%= error %></p>
+<%
+	}
+%>
+
+				<!-- 가게 정보 보기 -->
+				<div id="infoView">
+					<table class="info-table">
+						<tr>
+							<th>아이디</th>
+							<td><%= restaurant.getRestaurantId() %></td>
+						</tr>
+						<tr>
+							<th>식당명</th>
+							<td><%= restaurant.getRestaurantName() %></td>
+						</tr>
+						<tr>
+							<th>대표자 이름</th>
+							<td><%= restaurant.getOwnerName() %></td>
+						</tr>
+						<tr>
+							<th>전화번호</th>
+							<td><%= restaurant.getPhone() %></td>
+						</tr>
+						<tr>
+							<th>이메일</th>
+							<td><%= restaurant.getEmail() %></td>
+						</tr>
+						<tr>
+							<th>주소</th>
+							<td><%= restaurant.getAddress() %></td>
+						</tr>
+					</table>
+					<button type="button" class="btn" onclick="showEditForm()">정보 수정하기</button>
+				</div>
+
+				<!-- 가게 정보 수정 -->
+				<div id="infoEdit" style="display: none;">
+					<form action="<%= ctx %>/restaurant/info/update" method="post" onsubmit="return checkForm()">
+						<table class="info-table">
+							<tr>
+								<th>식당명</th>
+								<td><input type="text" name="restaurantName" value="<%= restaurant.getRestaurantName() %>" required></td>
+							</tr>
+							<tr>
+								<th>대표자 이름</th>
+								<td><input type="text" name="ownerName" value="<%= restaurant.getOwnerName() %>" required></td>
+							</tr>
+							<tr>
+								<th>전화번호</th>
+								<td><input type="text" name="phone" value="<%= restaurant.getPhone() %>" maxlength="11" required></td>
+							</tr>
+							<tr>
+								<th>이메일</th>
+								<td><input type="text" name="email" value="<%= restaurant.getEmail() %>" required></td>
+							</tr>
+							<tr>
+								<th>주소</th>
+								<td><input type="text" name="address" value="<%= restaurant.getAddress() %>" required></td>
+							</tr>
+							<tr>
+								<th>현재 비밀번호</th>
+								<td><input type="password" name="currentPassword" id="currentPassword" required>
+									<p class="help">* 정보를 수정하려면 현재 비밀번호를 입력해야 합니다.</p></td>
+							</tr>
+							<tr>
+								<th>새 비밀번호</th>
+								<td><input type="password" name="newPassword" id="newPassword">
+									<p class="help">* 비밀번호를 바꾸지 않으려면 비워두세요.</p></td>
+							</tr>
+							<tr>
+								<th>새 비밀번호 확인</th>
+								<td><input type="password" name="newPasswordConfirm" id="newPasswordConfirm"></td>
+							</tr>
+						</table>
+						<button type="button" class="btn gray" onclick="hideEditForm()">취소</button>
+						<button type="submit" class="btn">저장하기</button>
+					</form>
 				</div>
 			</div>
-		</div>
-
-		<!-- 신청 내역(나중에 다시구현) -->
-		<div id="page2" class="invitedPage" style="display: none;">
-			<h2>내 신청 내역</h2>
-			<p class="no-data">준비 중입니다.</p>
-		</div>
-
-		<!-- 내 프로필(낮엥) -->
-		<div id="page3" class="profilePage" style="display: none;">
-			<h2>내 프로필</h2>
-			<p class="no-data">준비 중입니다.</p>
 		</div>
 
 	</div>
 
 <script>
-	// 메뉴 버튼을 누르면 해당 화면만 보이게 함
 	function showMenu(num) {
-		for (var i = 1; i <= 3; i++) {
-			document.getElementById("page" + i).style.display = "none";
-			document.getElementById("menu" + i).className = "menu-btn";
-		}
+		document.getElementById("page1").style.display = "none";
+		document.getElementById("page2").style.display = "none";
+		document.getElementById("menu1").className = "menu-btn";
+		document.getElementById("menu2").className = "menu-btn";
+
 		document.getElementById("page" + num).style.display = "block";
 		document.getElementById("menu" + num).className = "menu-btn selected";
 	}
 
-	// 신청하기 버튼 (신청 기능은 나중에 구현)
-	function applyReservation() {
-		var radios = document.getElementsByName("reservationId");
-		var checked = false;
-		for (var i = 0; i < radios.length; i++) {
-			if (radios[i].checked) {
-				checked = true;
-			}
-		}
-		if (!checked) {
-			alert("시간을 선택해주세요.");
+	function checkReservation() {
+		var date = document.getElementById("resDate").value;
+		var time = document.getElementById("resTime").value;
+		if (date == "" || time == "") {
+			alert("날짜와 시간을 모두 선택해주세요.");
 			return false;
 		}
-		alert("신청 기능은 준비 중입니다.");
-		return false;
+		return true;
 	}
+
+	// 정보 수정
+	function showEditForm() {
+		document.getElementById("infoView").style.display = "none";
+		document.getElementById("infoEdit").style.display = "block";
+	}
+
+	// 취소
+	function hideEditForm() {
+		document.getElementById("infoView").style.display = "block";
+		document.getElementById("infoEdit").style.display = "none";
+	}
+
+	function checkForm() {
+		var newPw = document.getElementById("newPassword").value;
+		var newPw2 = document.getElementById("newPasswordConfirm").value;
+		if (newPw != newPw2) {
+			alert("새 비밀번호가 서로 다릅니다.");
+			return false;
+		}
+		return true;
+	}
+
 </script>
+<%
+	if (showInfo && error != null) {
+%>
+<script>
+	showEditForm();
+</script>
+<%
+	}
+%>
 </body>
 </html>

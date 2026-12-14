@@ -279,3 +279,98 @@ h2 {
 	border-radius: 10px;
 	padding: 20px;
 }
+/* ===== 메시지 ===== */
+.success-msg {
+	background-color: #e8f5e9;
+	color: green;
+	padding: 10px;
+	border-radius: 5px;
+}
+
+.error-msg {
+	background-color: #fdecea;
+	color: red;
+	padding: 10px;
+	border-radius: 5px;
+}
+
+/* ===== 내 신청 내역 ===== */
+.my-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.my-table th {
+	background-color: #FFF0E5;
+	padding: 8px;
+	border-bottom: 2px solid #FF7012;
+}
+
+.my-table td {
+	padding: 8px;
+	text-align: center;
+	border-bottom: 1px solid #eee;
+}
+
+/* ===== 내 프로필 ===== */
+.info-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 20px;
+}
+
+.info-table th {
+	width: 140px;
+	text-align: left;
+	padding: 10px;
+	color: #666;
+	border-bottom: 1px solid #eee;
+}
+
+.info-table td {
+	padding: 10px;
+	border-bottom: 1px solid #eee;
+}
+
+.info-table input {
+	width: 100%;
+	padding: 8px;
+	border: 1px solid #FF7012;
+	border-radius: 5px;
+	box-sizing: border-box;
+}
+
+.blog-link {
+	color: #FF7012;
+	text-decoration: underline;
+}
+
+.score {
+	color: #FF7012;
+	font-size: 18px;
+}
+
+.help {
+	margin: 5px 0 0 0;
+	font-size: 12px;
+	color: #999;
+}
+
+.btn {
+	background-color: #FF7012;
+	color: white;
+	border: none;
+	border-radius: 5px;
+	padding: 10px 20px;
+	font-size: 15px;
+	cursor: pointer;
+}
+
+.btn:hover {
+	background-color: #e65c00;
+}
+
+.btn.gray {
+	background-color: #aaa;
+}
