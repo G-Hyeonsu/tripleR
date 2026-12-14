@@ -13,7 +13,7 @@ import controller.review.*;
 public class RequestMapping {
     private static final Logger logger = LoggerFactory.getLogger(DispatcherServlet.class);
     
-    // 각 요청 uri에 대한 controller 객체를 저장할 HashMap 생성
+    // 각 요청 url에 대한 controller 객체를 저장할 HashMap 생성
     private Map<String, Controller> mappings = new HashMap<String, Controller>();
 
     public void initMapping() {
@@ -33,8 +33,13 @@ public class RequestMapping {
     	mappings.put("/restaurant/reservation/approve", new ReservationApproveController());
     	mappings.put("/restaurant/reservation/decline", new ReservationDeclineController());
     	
-    	
     	mappings.put("/restaurant/review/deadline", new ReviewDeadlineController());
+    	
+    	// 리뷰 URL 제출 (리뷰어)
+    	mappings.put("/reviewer/review/submit", new ReviewSubmitController());
+    	// 리뷰어 점수
+    	mappings.put("/restaurant/review/score", new ReviewerScoreController());
+    	
     	
 //        mappings.put("/", new ForwardController("index.jsp"));
 //        mappings.put("/user/login/form", new ForwardController("/user/loginForm.jsp"));
