@@ -48,10 +48,9 @@ public class RestaurantManager {
     }
     
     //회원 탈퇴
-    public int deleteRestaurant(String restaurantId) {
+    public int deleteRestaurant(String restaurantId, String inputPwd) {
 		try {
-			RestaurantDAO.deleteRestaurant(restaurantId);
-			return 1;
+			return RestaurantDAO.deleteRestaurant(restaurantId, inputPwd);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return 0;

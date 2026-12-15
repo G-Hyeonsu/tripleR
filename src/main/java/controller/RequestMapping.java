@@ -40,7 +40,10 @@ public class RequestMapping {
     	// 리뷰어 점수
     	mappings.put("/restaurant/review/score", new ReviewerScoreController());
     	
-        
+    	//회원 탈퇴
+    	mappings.put("/restaurant/delete", new DeleteAccountController());
+    	mappings.put("/reviewer/delete", new DeleteAccountController());
+    	
         logger.info("Initialized Request Mapping!");
     }
 

@@ -1,13 +1,11 @@
 package controller;
 
-import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import model.service.ReviewerManager;
 import model.service.RestaurantManager;
 
-@WebServlet("/delete")
 public class DeleteAccountController implements Controller {
 
 	@Override
@@ -17,7 +15,8 @@ public class DeleteAccountController implements Controller {
         if (session == null || session.getAttribute("userId") == null) {
             return "redirect:/";
         }
-
+        
+        String inputPwd = request.getParameter("password");
         String userId = (String) session.getAttribute("userId");
         String userType = (String) session.getAttribute("userType");
 
@@ -25,27 +24,28 @@ public class DeleteAccountController implements Controller {
 
         try {
 	        if ("reviewer".equals(userType)) {
-	            result = ReviewerManager.getInstance().deleteReviewer(userId);
+	            result = ReviewerManager.getInstance().deleteReviewer(userId, inputPwd);
 	        }
 	        else if ("restaurant".equals(userType)) {
-	            result = RestaurantManager.getInstance().deleteRestaurant(userId);
+	            result = RestaurantManager.getInstance().deleteRestaurant(userId, inputPwd);
 	        }
-	
 	        if (result > 0) {
 	            session.invalidate();
-	            return "redirect:/";
-	        } 
-	        
+	            if ("reviewer".equals(userType)) {
+                    return "redirect:/reviewer/login";
+                }
+                else {
+                    return "redirect:/restaurant/login";
+                }
+	        }
         } catch (Exception e) {
         	e.printStackTrace();
         }
         if ("reviewer".equals(userType)) {
-            return "redirect:/reviewer/main?error=deleteFailed";
+            return "redirect:/reviewer/main?error=deleteFailed&tab=profile";
         }
-        else if ("restaurant".equals(userType)) {
-            return "redirect:/restaurant/main?error=deleteFailed";
+        else {
+            return "redirect:/restaurant/main?error=deleteFailed&tab=info";
         }
-        return "redirect:/";
 	}
-
 }
