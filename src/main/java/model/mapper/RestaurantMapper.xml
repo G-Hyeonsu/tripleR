@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="model.mapper.RestaurantMapper">
+
+	<sql id="BaseColumns">
+		restaurant_id AS restaurantId,
+		restaurant_name AS restaurantName,
+		owner_name AS ownerName,
+		phone,
+		email,
+		address,
+		default_review_date AS defaultReviewDate
+	</sql>
+
+	<select id="getRestaurantList" resultType="Restaurant">
+		SELECT <include refid="BaseColumns"/>
+		FROM restaurant
+	</select>
+
+	<select id="findRestaurantById" parameterType="string" resultType="Restaurant">
+		SELECT <include refid="BaseColumns"/>
+		FROM restaurant
+		WHERE restaurant_id = #{restaurantId}
+	</select>
+
+	<select id="findRestaurantByName" parameterType="string" resultType="Restaurant">
+		SELECT <include refid="BaseColumns"/>
+		FROM restaurant
+		WHERE restaurant_name LIKE '%' || #{keyword} || '%'
+	</select>
+
+	<select id="login" resultType="Restaurant">
+		SELECT <include refid="BaseColumns"/>
+		FROM restaurant
+		WHERE restaurant_id = #{restaurantId}
+		  AND password = #{password}
+	</select>
+
+	<select id="countById" parameterType="string" resultType="int">
+		SELECT COUNT(*)
+		FROM restaurant
+		WHERE restaurant_id = #{id}
+	</select>
+
+	<insert id="insertRestaurant" parameterType="Restaurant">
+		INSERT INTO restaurant
+			(restaurant_id, password, restaurant_name, owner_name, phone, email, address, default_review_date)
+		VALUES
+			(#{restaurantId}, #{password}, #{restaurantName}, #{ownerName}, #{phone}, #{email}, #{address}, NULL)
+	</insert>
+
+	<update id="updateRestaurant" parameterType="Restaurant">
+	    UPDATE restaurant
+	    SET restaurant_name = #{restaurantName},
+	        password = #{password},
+	        owner_name = #{ownerName},
+	        phone = #{phone},
+	        email = #{email},
+	        address = #{address},
+	        default_review_date = #{defaultReviewDate, jdbcType=TIMESTAMP}
+	    WHERE restaurant_id = #{restaurantId}
+	</update>
+
+	<delete id="deleteRestaurant" parameterType="string">
+		DELETE FROM restaurant
+		WHERE restaurant_id = #{restaurantId} AND password = #{inputPwd}
+	</delete>
+</mapper>
