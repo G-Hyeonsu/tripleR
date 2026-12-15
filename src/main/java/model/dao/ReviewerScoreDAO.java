@@ -10,23 +10,29 @@ public class ReviewerScoreDAO {
     public ReviewerScoreDAO() {
         jdbcUtil = new JDBCUtil();
     }
+    
+    // 점수 사유
+    // +1 기한 내 리뷰 작성
+    public static final String REASON_SUBMITTED = "작성함";
+    // -1 기한 초과
+    public static final String REASON_OVERDUE   = "기간초과"; 
 	
 	// 식당이 리뷰어 점수 +1
     public int addReviewerScore(int reservationId, String restaurantId) throws SQLException {
-        return giveReviewerScore(reservationId, restaurantId, 1, "'S'");
+    	return giveReviewerScore(reservationId, restaurantId, 1, REASON_SUBMITTED, "'S'");
     }
 
     // 식당이 리뷰어 점수 -1 
     public int decreaseReviewerScore(int reservationId, String restaurantId) throws SQLException {
-        return giveReviewerScore(reservationId, restaurantId, -1, "'E'");
+    	return giveReviewerScore(reservationId, restaurantId, -1, REASON_OVERDUE, "'E'");
     }
 
     // ReviewerScore 등록과 Reviewer.reviewer_score 누적을 하나의 트랜잭션으로 처리
     // 조건(이 식당의 예약, 리뷰 상태 일치, 예약당 1번)을 만족하지 않으면 0 반환
-    private int giveReviewerScore(int reservationId, String restaurantId, int score, String statusList) {
+    private int giveReviewerScore(int reservationId, String restaurantId, int score, String reason, String statusList) {
         String sql = "BEGIN "
                 + "INSERT INTO reviewerscore (reservation_id, score, reason, created_date) "
-                + "SELECT rs.reservation_id, ?, NULL, SYSDATE "
+                + "SELECT rs.reservation_id, ?, ?, SYSDATE "
                 + "FROM reservation rs JOIN review rv ON rs.reservation_id = rv.reservation_id "
                 + "WHERE rs.reservation_id = ? AND rs.restaurant_id = ? "
                 + "AND rv.review_status IN (" + statusList + "); "
@@ -37,7 +43,7 @@ public class ReviewerScoreDAO {
                 + "WHERE reviewer_id = (SELECT reviewer_id FROM reservation WHERE reservation_id = ?); "
                 + "END;";
 
-        jdbcUtil.setSqlAndParameters(sql, new Object[] { score, reservationId, restaurantId, score, reservationId });
+        jdbcUtil.setSqlAndParameters(sql, new Object[] { score, reason, reservationId, restaurantId, score, reservationId });
 
         try {
             jdbcUtil.executeUpdate();
