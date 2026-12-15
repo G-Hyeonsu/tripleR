@@ -4,6 +4,7 @@
 <%@ page import="java.time.*" %>
 <%@ page import="model.domain.*" %>
 <%@ page import="model.dao.*" %>
+<%@ page import="model.service.ReviewManager" %>
 <%
 	if (request.getAttribute("mainLoaded") == null) {
 		request.getRequestDispatcher("/reviewer/main").forward(request, response);
@@ -51,8 +52,12 @@
 	if (reviewer.getBirth() != null) {
 		birthText = reviewer.getBirth().toString();
 	}
+	// 리뷰 점수는 식당이 바꿀 수 있으므로 DB에서 다시 가져옴
 	int score = 0;
-	if (reviewer.getReviewerScore() != null) {
+	Reviewer freshReviewer = new ReviewerDAO().findReviewerById(reviewer.getReviewerId());
+	if (freshReviewer != null && freshReviewer.getReviewerScore() != null) {
+		score = freshReviewer.getReviewerScore();
+	} else if (reviewer.getReviewerScore() != null) {
 		score = reviewer.getReviewerScore();
 	}
 %>
@@ -295,6 +300,10 @@
 		myList = new ArrayList<Reservation>();
 	}
 
+	// 마감일이 지났는데 리뷰를 안 올린 리뷰는 기한 만료(E)로 바꾸기
+	ReviewManager.getInstance().expireOverdueReviews();
+
+	// 내 리뷰 목록 (리뷰 마감일, 제출 여부를 보여주기 위해)
 	List<Review> myReviews = new ReviewDAO().getReviewByReviewerId(reviewer.getReviewerId());
 	if (myReviews == null) {
 		myReviews = new ArrayList<Review>();
@@ -316,6 +325,7 @@
 					<th>시간</th>
 					<th>상태</th>
 					<th>리뷰 마감</th>
+					<th>리뷰 제출</th>
 				</tr>
 <%
 		for (int i = 0; i < myList.size(); i++) {
@@ -342,8 +352,12 @@
 			}
 
 			String deadlineText = "-";
+			Review myReview = null;   // 이 예약의 리뷰
 			for (int k = 0; k < myReviews.size(); k++) {
 				Review rv = myReviews.get(k);
+				if (rv.getReservationId() == r.getReservationId()) {
+					myReview = rv;
+				}
 				if (rv.getReservationId() == r.getReservationId() && rv.getDeadline() != null) {
 					deadlineText = rv.getDeadline().toLocalDate() + " " + rv.getDeadline().toLocalTime();
 					if ("S".equals(rv.getReviewStatus())) {
@@ -361,12 +375,45 @@
 					<td><%= r.getReservationDate().toLocalTime() %></td>
 					<td><%= statusText %></td>
 					<td><%= deadlineText %></td>
+					<td>
+<%
+			if (myReview == null) {
+				// 아직 방문 완료 전이라 리뷰가 없음
+%>
+						-
+<%
+			} else if ("Y".equals(myReview.getSubmitted())) {
+				// 이미 제출한 리뷰 → 내 리뷰 링크 보여주기
+%>
+						<a href="<%= myReview.getReviewUrl() %>" target="_blank" class="blog-link">내 리뷰 보기</a>
+<%
+			} else if (myReview.getDeadline() == null) {
+%>
+						마감일 설정 전
+<%
+			} else {
+				// 아직 제출 안 함 → URL 입력칸
+				int resId = r.getReservationId();
+%>
+						<form action="<%= ctx %>/reviewer/review/submit" method="post" class="review-form"
+							onsubmit="return checkReviewUrl(<%= resId %>)">
+							<input type="hidden" name="reservationId" value="<%= resId %>">
+							<input type="text" name="reviewUrl" id="reviewUrl<%= resId %>" placeholder="리뷰 글 주소 (https://...)" required>
+							<!-- ReviewSubmitController가 rating 값을 꼭 받아야 해서 보내는 값 (화면에서는 사용하지 않음) -->
+							<input type="hidden" name="rating" value="5">
+							<button type="submit" class="small-btn">제출</button>
+						</form>
+<%
+			}
+%>
+					</td>
 				</tr>
 <%
 		}
 %>
 			</table>
-			<p class="help">* 리뷰 URL 제출 기능은 준비 중입니다.</p>
+			<p class="help">* 방문 완료 후 리뷰 마감일 안에 리뷰 글 주소를 제출하면 식당이 점수 +1을, 마감을 넘기면 -1을 줄 수 있어요.<br>
+				* 받은 점수는 내 프로필의 리뷰 점수에 반영됩니다.</p>
 <%
 	}
 %>
@@ -473,6 +520,17 @@
 		document.getElementById("menu" + num).className = "menu-btn selected";
 	}
 
+	// 리뷰 제출 전에 주소가 http로 시작하는지 확인
+	function checkReviewUrl(id) {
+		var url = document.getElementById("reviewUrl" + id).value;
+		if (url.indexOf("http://") != 0 && url.indexOf("https://") != 0) {
+			alert("리뷰 글 주소는 http:// 또는 https:// 로 시작해야 합니다.");
+			return false;
+		}
+		return confirm("이 주소로 리뷰를 제출할까요?\n제출한 뒤에는 바꿀 수 없어요.");
+	}
+
+	// 신청하기 버튼 : 시간을 골랐는지 확인하고 한 번 더 물어봄
 	function applyReservation() {
 		var radios = document.getElementsByName("reservationId");
 		var checked = false;

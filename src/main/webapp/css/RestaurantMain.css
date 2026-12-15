@@ -300,3 +300,16 @@ h2 {
 	font-size: 12px;
 	margin-bottom: 3px;
 }
+
+/* 리뷰어 점수 */
+.small-btn.red {
+	background-color: red;
+}
+
+.score-plus {
+	color: green;
+}
+
+.score-minus {
+	color: red;
+}

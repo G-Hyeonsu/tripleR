@@ -4,6 +4,7 @@
 <%@ page import="java.time.*" %>
 <%@ page import="model.domain.*" %>
 <%@ page import="model.dao.ReviewDAO" %>
+<%@ page import="model.service.ReviewManager" %>
 <%
 	if (request.getAttribute("mainLoaded") == null) {
 		request.getRequestDispatcher("/restaurant/main").forward(request, response);
@@ -27,6 +28,10 @@
 		}
 	}
 
+	// 마감일이 지났는데 리뷰를 안 올린 리뷰는 기한 만료(E)로 바꾸기 (그래야 -1 점수를 줄 수 있음)
+	ReviewManager.getInstance().expireOverdueReviews();
+
+	// 이 가게의 리뷰 목록 (방문 완료된 예약의 리뷰 마감일, 리뷰 상태를 보여주기 위해)
 	List<Review> reviewList = new ReviewDAO().getReviewListByRestaurantId(restaurant.getRestaurantId());
 	if (reviewList == null) {
 		reviewList = new ArrayList<Review>();
@@ -65,6 +70,7 @@
 </head>
 <body>
 
+	<!-- 상단 -->
 	<div class="header">
 		<h1 class="logo">tripleR</h1>
 		<div class="header-right">
@@ -73,6 +79,7 @@
 		</div>
 	</div>
 
+	<!-- 메뉴 -->
 	<div class="menu">
 		<button type="button" id="menu1" class="<%= menu1Class %>" onclick="showMenu(1)">예약 관리</button>
 		<button type="button" id="menu2" class="<%= menu2Class %>" onclick="showMenu(2)">가게 정보 관리</button>
@@ -80,10 +87,10 @@
 
 	<div class="content">
 
+		<!-- 예약 관리 -->
 		<div id="page1" style="display: <%= page1Display %>;">
 
 <%
-// 암것도 없으면
 	if (!showInfo && success != null) {
 %>
 			<p class="success-msg"><%= success %></p>
@@ -96,6 +103,7 @@
 	}
 %>
 
+			<!-- 예약 만들기 -->
 			<div class="makeReservation">
 				<h2>예약 만들기</h2>
 				<p class="help">리뷰어가 체험하러 올 수 있는 날짜와 시간을 정해주세요.
@@ -108,6 +116,7 @@
 				</form>
 			</div>
 
+			<!-- 만들어진 예약 -->
 			<div class="madeReservation">
 				<h2>만들어진 예약</h2>
 <%
@@ -196,7 +205,7 @@
 							</form>
 <%
 			} else if ("A".equals(status)) {
-				// 승인된 예약 → 리뷰어가 방문하면 방문 완료 처리 
+				// 승인된 예약 → 리뷰어가 방문하면 방문 완료 처리 (리뷰 작성 기간이 시작됨)
 %>
 							<form action="<%= ctx %>/restaurant/reservation/visit" method="post" class="inline-form"
 								onsubmit="return confirm('방문 완료로 처리할까요?\n처리하면 리뷰 작성 기간(7일)이 시작됩니다.')">
@@ -240,6 +249,29 @@
 							</form>
 <%
 				}
+
+				// ----- 리뷰어 점수 주기 -----
+				// S(마감 안에 제출) → +1,  E(마감 후 제출 또는 미제출) → -1
+				// 점수는 예약 하나당 한 번만 줄 수 있음 (두 번째부터는 실패 메시지가 나옴)
+				if ("S".equals(review.getReviewStatus())) {
+%>
+							<form action="<%= ctx %>/restaurant/review/score" method="post" class="inline-form"
+								onsubmit="return confirm('마감 안에 리뷰를 올려준 리뷰어에게 +1 점을 줄까요?')">
+								<input type="hidden" name="reservationId" value="<%= r.getReservationId() %>">
+								<input type="hidden" name="action" value="up">
+								<button type="submit" class="small-btn green">점수 +1</button>
+							</form>
+<%
+				} else if ("E".equals(review.getReviewStatus())) {
+%>
+							<form action="<%= ctx %>/restaurant/review/score" method="post" class="inline-form"
+								onsubmit="return confirm('마감 안에 리뷰를 올리지 않은 리뷰어에게 -1 점을 줄까요?')">
+								<input type="hidden" name="reservationId" value="<%= r.getReservationId() %>">
+								<input type="hidden" name="action" value="down">
+								<button type="submit" class="small-btn red">점수 -1</button>
+							</form>
+<%
+				}
 			} else if ("R".equals(status) && r.getReviewerId() == null
 					&& r.getReservationDate().isAfter(LocalDateTime.now())) {
 				// 아직 아무도 신청하지 않은 예약 → 날짜와 시간 수정 가능
@@ -276,7 +308,8 @@
 %>
 				</table>
 				<p class="help">* 모집 중인 예약은 리뷰어 메인 페이지에 바로 보입니다.<br>
-					* 진행 순서 : 모집 중 → 신청 들어옴(승인/거절) → 승인 → 방문 완료(리뷰 마감일 설정)</p>
+					* 진행 순서 : 모집 중 → 신청 들어옴(승인/거절) → 승인 → 방문 완료(리뷰 마감일 설정) → 리뷰 확인 후 점수 +1 / -1<br>
+					* 점수는 예약 하나당 한 번만 줄 수 있어요.</p>
 <%
 	}
 %>

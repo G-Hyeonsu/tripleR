@@ -374,3 +374,30 @@ h2 {
 .btn.gray {
 	background-color: #aaa;
 }
+
+/* ===== 리뷰 제출 ===== */
+.review-form input[type="text"] {
+	width: 180px;
+	padding: 5px;
+	border: 1px solid #FF7012;
+	border-radius: 5px;
+	font-size: 12px;
+}
+
+.small-btn {
+	background-color: #FF7012;
+	color: white;
+	border: none;
+	border-radius: 5px;
+	padding: 5px 10px;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.score-plus {
+	color: green;
+}
+
+.score-minus {
+	color: red;
+}
