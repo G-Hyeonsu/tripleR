@@ -26,9 +26,9 @@ public class RequestMapping {
     	mappings.put("/restaurant/reservation/create", new ReservationCreateController());
     	mappings.put("/restaurant/reservation/visit", new ReservationVisitController());
     	mappings.put("/restaurant/reservation/delete", new ReservationDeleteController());
-    	//예약수정 mappings.put("/restaurant/reservation/update", new ReservationUpdateController());
+    	mappings.put("/restaurant/reservation/update", new ReservationUpdateController());
     	
-    	//예약 신청(아직 JSP에 없음) 
+    	//예약 신청
     	mappings.put("/reviewer/reservation/apply", new ReservationApplyController());
     	mappings.put("/restaurant/reservation/approve", new ReservationApproveController());
     	mappings.put("/restaurant/reservation/decline", new ReservationDeclineController());
@@ -40,19 +40,6 @@ public class RequestMapping {
     	// 리뷰어 점수
     	mappings.put("/restaurant/review/score", new ReviewerScoreController());
     	
-    	
-//        mappings.put("/", new ForwardController("index.jsp"));
-//        mappings.put("/user/login/form", new ForwardController("/user/loginForm.jsp"));
-//        mappings.put("/temp", new TempController("/user/loginForm.jsp"));
-//        mappings.put("/user/login", new LoginController());
-//        mappings.put("/user/logout", new LogoutController());
-//        mappings.put("/user/list", new ListUserController());
-//        mappings.put("/user/view", new ViewUserController());
-//        mappings.put("/user/register/form", new ForwardController("/user/registerForm.jsp"));
-//        mappings.put("/user/register", new RegisterUserController());
-//        mappings.put("/user/update/form", new UpdateUserFormController());
-//        mappings.put("/user/update", new UpdateUserController());
-//        mappings.put("/user/delete", new DeleteUserController());
         
         logger.info("Initialized Request Mapping!");
     }
