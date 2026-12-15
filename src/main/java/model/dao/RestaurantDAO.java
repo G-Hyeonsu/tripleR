@@ -83,13 +83,12 @@ public class RestaurantDAO {
     // 식당 회원 탈퇴
     // : ★ 식당 탈퇴 시 해당 식당의 restaurant_id를 FK로 참조하는 Reservation을 함께 삭제할지(ON DELETE CASCADE),
     //   FK만 NULL로 남겨둘지(ON DELETE SET NULL) 정해야함!
-    public int deleteRestaurant(String restaurantId) {
+    public int deleteRestaurant(String restaurantId, String inputPwd) {
         int result = 0;
         String sql = "DELETE FROM restaurant "
-                + "WHERE restaurant_id = ?";
+                + "WHERE restaurant_id = ? AND password = ?";
 
-        Object[] param = new Object[] { restaurantId };
-
+        Object[] param = new Object[] { restaurantId, inputPwd };
         jdbcUtil.setSqlAndParameters(sql, param);
 
         try {
