@@ -59,10 +59,10 @@ public class RestaurantDAO {
     // 식당 회원 탈퇴
     // : ★ 식당 탈퇴 시 해당 식당의 restaurant_id를 FK로 참조하는 Reservation을 함께 삭제할지(ON DELETE CASCADE),
     //   FK만 NULL로 남겨둘지(ON DELETE SET NULL) 정해야함!
-    public int deleteRestaurant(String restaurantId) {
+    public int deleteRestaurant(String restaurantId, String inputPwd) {
     	SqlSession sqlSession = sqlSessionFactory.openSession();
 		try {
-			int result = sqlSession.getMapper(RestaurantMapper.class).deleteRestaurant(restaurantId);
+			int result = sqlSession.getMapper(RestaurantMapper.class).deleteRestaurant(restaurantId, inputPwd);
 			if (result > 0) {
 				sqlSession.commit();
 			}

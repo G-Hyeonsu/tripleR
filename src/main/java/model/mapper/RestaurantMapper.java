@@ -12,7 +12,7 @@ public interface RestaurantMapper {
 
     int updateRestaurant(Restaurant restaurant);
 
-    int deleteRestaurant(String restaurantId);
+    int deleteRestaurant(@Param("restaurantId") String restaurantId, @Param("inputPwd") String inputPwd);
 
     List<Restaurant> getRestaurantList();
 
@@ -20,8 +20,7 @@ public interface RestaurantMapper {
 
     List<Restaurant> findRestaurantByName(String keyword);
 
-    Restaurant login(@Param("restaurantId") String restaurantId,
-                     @Param("password") String password);
+    Restaurant login(@Param("restaurantId") String restaurantId, @Param("password") String password);
 
     int countById(String id);
 }

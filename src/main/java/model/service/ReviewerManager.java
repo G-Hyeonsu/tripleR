@@ -44,7 +44,7 @@ public class ReviewerManager {
      
     
     // 회원 탈퇴
-    public int deleteReviewer(String reviewerId) throws Exception {
-		return ReviewerDAO.deleteReviewer(reviewerId);
+    public int deleteReviewer(String reviewerId, String inputPwd) throws Exception {
+		return ReviewerDAO.deleteReviewer(reviewerId, inputPwd);
 	}
 }

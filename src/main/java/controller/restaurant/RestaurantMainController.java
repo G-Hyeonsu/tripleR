@@ -20,7 +20,7 @@ public class RestaurantMainController implements Controller {
 		
 		String id = (String) session.getAttribute("userId");
         if (id == null || !"restaurant".equals(session.getAttribute("userType"))) {
-            return "redirect:/restaurant/login";
+        	return "redirect:/restaurant/login";
         }
 		
 		Restaurant restaurant = manager.findById(id);

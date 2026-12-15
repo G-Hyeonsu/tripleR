@@ -64,6 +64,6 @@
 
 	<delete id="deleteRestaurant" parameterType="string">
 		DELETE FROM restaurant
-		WHERE restaurant_id = #{restaurantId}
+		WHERE restaurant_id = #{restaurantId} AND password = #{inputPwd}
 	</delete>
 </mapper>
