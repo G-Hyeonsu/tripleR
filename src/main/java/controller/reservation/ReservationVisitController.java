@@ -7,9 +7,9 @@ import model.service.ReservationManager;
 
 public class ReservationVisitController implements Controller {
 	public String execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		int reservationId = 1;  // 추후 프론트 구조에 맞춰서 id 가져와야 합니다! 현재는 임시 값입니다.
-		
 		try {
+			int reservationId = Integer.parseInt(request.getParameter("reservationId"));
+			
 			ReservationManager manager = ReservationManager.getInstance();
 			int result = manager.completeVisitAndCreateReview(reservationId);
 			

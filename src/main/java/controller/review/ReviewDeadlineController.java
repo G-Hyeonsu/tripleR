@@ -8,18 +8,16 @@ import model.service.ReviewManager;
 
 public class ReviewDeadlineController implements Controller {
 	public String execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
-		int reservationId = 1;  // 추후 프론트 구조에 맞춰서 id, date, time 가져와야 합니다! 현재는 임시 값입니다.
-		String date = "2027-01-01";
-		String time = "12:00";
-//		String date = request.getParameter("date");
-//      String time = request.getParameter("time");
-        
-        LocalDateTime deadline = LocalDateTime.of(
-                LocalDate.parse(date),
-                LocalTime.parse(time)
-        );
-        
         try {
+        	int reservationId = Integer.parseInt(request.getParameter("reservationId"));
+			String date = request.getParameter("date");
+			String time = request.getParameter("time");
+
+			LocalDateTime deadline = LocalDateTime.of(
+					LocalDate.parse(date),
+					LocalTime.parse(time)
+			);
+			
             ReviewManager manager = ReviewManager.getInstance();
             int result = manager.setDeadline(reservationId, deadline);
 
