@@ -4,6 +4,7 @@
 <%@ page import="java.time.*" %>
 <%@ page import="model.domain.*" %>
 <%@ page import="model.dao.ReviewDAO" %>
+<%@ page import="model.dao.ReviewerDAO" %>
 <%@ page import="model.service.ReviewManager" %>
 <%
 	if (request.getAttribute("mainLoaded") == null) {
@@ -137,6 +138,7 @@
 						<th>삭제</th>
 					</tr>
 <%
+		ReviewerDAO reviewerDAO = new ReviewerDAO();
 		for (int i = 0; i < reservationList.size(); i++) {
 			Reservation r = reservationList.get(i);
 
@@ -144,8 +146,19 @@
 			String time = r.getReservationDate().toLocalTime().toString();
 
 			String reviewerText = "-";
+			// 신청한 리뷰어의 블로그 주소와 점수
+			String reviewerBlog = null;
+			Integer reviewerScore = null;
 			if (r.getReviewerId() != null) {
 				reviewerText = r.getReviewerId();
+				Reviewer applyReviewer = reviewerDAO.findReviewerById(r.getReviewerId());
+				if (applyReviewer != null) {
+					reviewerBlog = applyReviewer.getBlogUrl();
+					reviewerScore = applyReviewer.getReviewerScore();
+					if (reviewerScore == null) {
+						reviewerScore = 0;
+					}
+				}
 			}
 
 			String status = r.getReservationStatus();
@@ -187,7 +200,25 @@
 						<td><%= i + 1 %></td>
 						<td><%= date %></td>
 						<td><%= time %></td>
-						<td><%= reviewerText %></td>
+						<td>
+							<%= reviewerText %>
+<%
+			if (reviewerScore != null) {
+%>
+							<p class="reviewer-info">점수 : <b><%= reviewerScore %></b></p>
+<%
+				if (reviewerBlog != null && !reviewerBlog.trim().equals("")) {
+%>
+							<p class="reviewer-info"><a href="<%= reviewerBlog %>" target="_blank" class="blog-link">블로그 보기</a></p>
+<%
+				} else {
+%>
+							<p class="reviewer-info">블로그 없음</p>
+<%
+				}
+			}
+%>
+						</td>
 						<td class="<%= statusClass %>"><%= statusText %></td>
 						<td class="action-cell">
 <%
@@ -408,6 +439,16 @@
 						<button type="button" class="btn gray" onclick="hideEditForm()">취소</button>
 						<button type="submit" class="btn">저장하기</button>
 					</form>
+
+					<!-- 회원 탈퇴 -->
+					<div class="withdraw-box">
+						<h3>회원 탈퇴</h3>
+						<p class="help">* 탈퇴하면 가게 정보와 만든 예약, 리뷰 기록이 모두 삭제되고 되돌릴 수 없어요.</p>
+						<form action="<%= ctx %>/restaurant/delete" method="post" onsubmit="return checkWithdraw()">
+							비밀번호 <input type="password" name="password" id="withdrawPassword">
+							<button type="submit" class="btn red">회원 탈퇴</button>
+						</form>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -455,6 +496,15 @@
 			return false;
 		}
 		return true;
+	}
+
+	function checkWithdraw() {
+		var pw = document.getElementById("withdrawPassword").value;
+		if (pw == "") {
+			alert("탈퇴하려면 비밀번호를 입력해주세요.");
+			return false;
+		}
+		return confirm("정말 탈퇴하시겠습니까? 탈퇴하면 되돌릴 수 없어요.");
 	}
 
 	// 예약 수정 버튼 → 날짜/시간 입력칸 보이기

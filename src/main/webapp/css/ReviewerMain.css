@@ -401,3 +401,26 @@ h2 {
 .score-minus {
 	color: red;
 }
+
+/* 회원 탈퇴 */
+.withdraw-box {
+	margin-top: 40px;
+	padding: 15px;
+	border: 1px solid #f0b4b4;
+	border-radius: 8px;
+	background-color: #fff6f6;
+}
+
+.withdraw-box h3 {
+	margin-top: 0;
+	color: #d33;
+}
+
+.withdraw-box input {
+	padding: 6px;
+	margin-right: 5px;
+}
+
+.btn.red {
+	background-color: #e04848;
+}

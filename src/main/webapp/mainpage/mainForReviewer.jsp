@@ -505,6 +505,16 @@
 					<button type="button" class="btn gray" onclick="hideEditForm()">취소</button>
 					<button type="submit" class="btn">저장하기</button>
 				</form>
+
+				<!-- 회원 탈퇴 -->
+				<div class="withdraw-box">
+					<h3>회원 탈퇴</h3>
+					<p class="help">* 탈퇴하면 내 정보와 신청 내역, 리뷰 기록이 모두 삭제되고 되돌릴 수 없어요.</p>
+					<form action="<%= ctx %>/reviewer/delete" method="post" onsubmit="return checkWithdraw()">
+						비밀번호 <input type="password" name="password" id="withdrawPassword">
+						<button type="submit" class="btn red">회원 탈퇴</button>
+					</form>
+				</div>
 			</div>
 		</div>
 
@@ -564,6 +574,15 @@
 			return false;
 		}
 		return true;
+	}
+
+	function checkWithdraw() {
+		var pw = document.getElementById("withdrawPassword").value;
+		if (pw == "") {
+			alert("탈퇴하려면 비밀번호를 입력해주세요.");
+			return false;
+		}
+		return confirm("정말 탈퇴하시겠습니까? 탈퇴하면 되돌릴 수 없어요.");
 	}
 
 	showMenu(<%= showPage %>);
