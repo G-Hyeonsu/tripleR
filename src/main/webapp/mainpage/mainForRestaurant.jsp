@@ -65,7 +65,6 @@
 </head>
 <body>
 
-	<!-- 상단 -->
 	<div class="header">
 		<h1 class="logo">tripleR</h1>
 		<div class="header-right">
@@ -74,7 +73,6 @@
 		</div>
 	</div>
 
-	<!-- 메뉴 -->
 	<div class="menu">
 		<button type="button" id="menu1" class="<%= menu1Class %>" onclick="showMenu(1)">예약 관리</button>
 		<button type="button" id="menu2" class="<%= menu2Class %>" onclick="showMenu(2)">가게 정보 관리</button>
@@ -82,10 +80,10 @@
 
 	<div class="content">
 
-		<!-- 예약 관리 -->
 		<div id="page1" style="display: <%= page1Display %>;">
 
 <%
+// 암것도 없으면
 	if (!showInfo && success != null) {
 %>
 			<p class="success-msg"><%= success %></p>
@@ -98,7 +96,6 @@
 	}
 %>
 
-			<!-- 예약 만들기 -->
 			<div class="makeReservation">
 				<h2>예약 만들기</h2>
 				<p class="help">리뷰어가 체험하러 올 수 있는 날짜와 시간을 정해주세요.
@@ -111,7 +108,6 @@
 				</form>
 			</div>
 
-			<!-- 만들어진 예약 -->
 			<div class="madeReservation">
 				<h2>만들어진 예약</h2>
 <%
@@ -200,7 +196,7 @@
 							</form>
 <%
 			} else if ("A".equals(status)) {
-				// 승인된 예약 → 리뷰어가 방문하면 방문 완료 처리 (리뷰 작성 기간이 시작됨)
+				// 승인된 예약 → 리뷰어가 방문하면 방문 완료 처리 
 %>
 							<form action="<%= ctx %>/restaurant/reservation/visit" method="post" class="inline-form"
 								onsubmit="return confirm('방문 완료로 처리할까요?\n처리하면 리뷰 작성 기간(7일)이 시작됩니다.')">
@@ -244,6 +240,22 @@
 							</form>
 <%
 				}
+			} else if ("R".equals(status) && r.getReviewerId() == null
+					&& r.getReservationDate().isAfter(LocalDateTime.now())) {
+				// 아직 아무도 신청하지 않은 예약 → 날짜와 시간 수정 가능
+				int resId = r.getReservationId();
+%>
+							<button type="button" class="small-btn" id="editBtn<%= resId %>" onclick="showUpdateForm(<%= resId %>)">수정</button>
+							<form action="<%= ctx %>/restaurant/reservation/update" method="post" class="update-form"
+								id="updateForm<%= resId %>" style="display: none;" onsubmit="return checkUpdate(<%= resId %>)">
+								<input type="hidden" name="reservationId" value="<%= resId %>">
+								<input type="date" name="date" id="updateDate<%= resId %>" value="<%= date %>" min="<%= today %>" required>
+								<input type="time" name="time" id="updateTime<%= resId %>" value="<%= time %>" required>
+								<br>
+								<button type="submit" class="small-btn green">저장</button>
+								<button type="button" class="small-btn gray" onclick="hideUpdateForm(<%= resId %>)">취소</button>
+							</form>
+<%
 			} else {
 %>
 							-
@@ -410,6 +422,34 @@
 			return false;
 		}
 		return true;
+	}
+
+	// 예약 수정 버튼 → 날짜/시간 입력칸 보이기
+	function showUpdateForm(id) {
+		document.getElementById("editBtn" + id).style.display = "none";
+		document.getElementById("updateForm" + id).style.display = "block";
+	}
+
+	// 예약 수정 취소 → 다시 수정 버튼만 보이기
+	function hideUpdateForm(id) {
+		document.getElementById("editBtn" + id).style.display = "inline";
+		document.getElementById("updateForm" + id).style.display = "none";
+	}
+
+	// 예약 수정 저장 전에 지난 시간인지 확인
+	function checkUpdate(id) {
+		var date = document.getElementById("updateDate" + id).value;
+		var time = document.getElementById("updateTime" + id).value;
+		if (date == "" || time == "") {
+			alert("날짜와 시간을 모두 선택해주세요.");
+			return false;
+		}
+		var picked = new Date(date + "T" + time);
+		if (picked < new Date()) {
+			alert("지난 날짜나 시간으로는 바꿀 수 없습니다.");
+			return false;
+		}
+		return confirm(date + " " + time + " 로 예약을 수정할까요?");
 	}
 
 </script>

@@ -291,3 +291,12 @@ h2 {
 	font-size: 12px;
 	margin-bottom: 3px;
 }
+
+/* 예약 수정 입력칸 */
+.update-form input {
+	padding: 3px;
+	border: 1px solid #FF7012;
+	border-radius: 5px;
+	font-size: 12px;
+	margin-bottom: 3px;
+}
