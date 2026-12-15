@@ -46,4 +46,15 @@ public class RestaurantManager {
     public RestaurantDAO getRestaurantDAO() { 
     	return this.RestaurantDAO;
     }
+    
+    //회원 탈퇴
+    public int deleteRestaurant(String restaurantId) {
+		try {
+			RestaurantDAO.deleteRestaurant(restaurantId);
+			return 1;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return 0;
+		}
+	}
 }

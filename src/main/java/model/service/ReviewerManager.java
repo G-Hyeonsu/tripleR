@@ -42,4 +42,9 @@ public class ReviewerManager {
     	return this.ReviewerDAO;
     }
      
+    
+    // 회원 탈퇴
+    public int deleteReviewer(String reviewerId) throws Exception {
+		return ReviewerDAO.deleteReviewer(reviewerId);
+	}
 }
