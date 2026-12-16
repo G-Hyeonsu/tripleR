@@ -2,6 +2,7 @@ package model.service;
 
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.Map;
 import model.dao.*;
 import model.util.JDBCUtil;
 
@@ -86,6 +87,11 @@ public class ReviewManager {
     // 1 성공  0 실패 
     public int deleteReview(int reservationId, String reviewerId) throws SQLException {
     	return reviewDAO.deleteReview(reservationId, reviewerId);
+    }
+    
+ // 이 식당이 이미 점수를 준 예약 {reservationId -> 점수(+1 / -1)}
+    public Map<Integer, Integer> findGivenScores(String restaurantId) {
+    	return reviewerScoreDAO.findGivenScores(restaurantId);
     }
 }
 

@@ -1,6 +1,9 @@
 package model.dao;
 
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.Map;
 
 import model.util.JDBCUtil;
 
@@ -67,4 +70,26 @@ public class ReviewerScoreDAO {
         }
       
     }
+    
+    // 이 식당의 예약 중 이미 점수를 준 예약 조회 (화면에서 점수 버튼을 숨기기 위해)
+    public Map<Integer, Integer> findGivenScores(String restaurantId) {
+        Map<Integer, Integer> scores = new HashMap<>();
+        String sql = "SELECT s.reservation_id, s.score FROM reviewerscore s "
+                + "JOIN reservation rs ON s.reservation_id = rs.reservation_id "
+                + "WHERE rs.restaurant_id = ?";
+        jdbcUtil.setSqlAndParameters(sql, new Object[] { restaurantId });
+
+        try {
+            ResultSet rs = jdbcUtil.executeQuery();
+            while (rs != null && rs.next()) {
+                scores.put(rs.getInt(1), rs.getInt(2));
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        } finally {
+            jdbcUtil.close();
+        }
+        return scores;
+    }
+
 }
