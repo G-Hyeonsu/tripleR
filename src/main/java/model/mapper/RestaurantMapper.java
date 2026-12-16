@@ -23,4 +23,10 @@ public interface RestaurantMapper {
     Restaurant login(@Param("restaurantId") String restaurantId, @Param("password") String password);
 
     int countById(String id);
+    
+    int deleteRestaurantReviewerScores(@Param("restaurantId") String restaurantId);
+
+    int deleteRestaurantReviews(@Param("restaurantId") String restaurantId);
+    
+    int deleteRestaurantReservations(@Param("restaurantId") String restaurantId);
 }

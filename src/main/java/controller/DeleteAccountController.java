@@ -13,7 +13,7 @@ public class DeleteAccountController implements Controller {
 		HttpSession session = request.getSession(false);
 
         if (session == null || session.getAttribute("userId") == null) {
-            return "redirect:/";
+            return "redirect:/reviewer/login";
         }
         
         String inputPwd = request.getParameter("password");
