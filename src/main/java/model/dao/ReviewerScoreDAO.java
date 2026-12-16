@@ -52,9 +52,19 @@ public class ReviewerScoreDAO {
         } catch (Exception ex) {
             jdbcUtil.rollback();
             ex.printStackTrace();
+            if (ex instanceof SQLException) {
+            	int code = ((SQLException) ex).getErrorCode();
+            	if (code == 1) {
+            		return -1;   
+            	}
+            	if (code == 20001) {
+            		return 0;    
+            	}
+            }
+            return -2;  
         } finally {
             jdbcUtil.close();
         }
-        return 0;
+      
     }
 }

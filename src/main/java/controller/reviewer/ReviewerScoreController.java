@@ -28,6 +28,10 @@ public class ReviewerScoreController implements Controller {
 			
 			if (result > 0) {
 				return "redirect:/restaurant/main?success=reviewer score update Success";
+			} else if (result == -1) {
+				return "redirect:/restaurant/main?error=already scored (점수는 예약당 한 번만 줄 수 있어요)";
+			} else if (result == -2) {
+				return "redirect:/restaurant/main?error=reviewer score update DB Error (콘솔 로그 확인)";
 			} else {
 				return "redirect:/restaurant/main?error=reviewer score update Failed";
 			}
