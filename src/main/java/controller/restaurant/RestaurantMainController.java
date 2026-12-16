@@ -1,8 +1,6 @@
 package controller.restaurant;
 
 import java.util.List;
-import java.util.Map;
-
 import controller.Controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

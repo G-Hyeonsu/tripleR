@@ -22,7 +22,6 @@ public class ReservationApproveController implements Controller {
 	        } catch(Exception e) {
 	            request.setAttribute("approveFailed", true);
 	            request.setAttribute("exception", e);
-	            //실패시 돌아갈 페이지 (JSP 구현 후 바꿔야함)
 	            return "redirect:/restaurant/main?error=reservation Error";
 	        } 
 	}

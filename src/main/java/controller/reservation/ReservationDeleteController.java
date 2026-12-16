@@ -21,7 +21,6 @@ public class ReservationDeleteController implements Controller {
 	        } catch(Exception e) {
 	            request.setAttribute("deleteFailed", true);
 	            request.setAttribute("exception", e);
-	            //실패시 돌아갈 페이지
 	            return "redirect:/restaurant/main?error=reservation delete Error";
 	        }
     }    
