@@ -39,7 +39,6 @@ public class ReservationCreateController implements Controller {
             request.setAttribute("createFailed", true);
             request.setAttribute("exception", e);
             request.setAttribute("reservation", reservation);
-            //실패시 돌아갈 페이지
             return "redirect:/restaurant/main?error=reservation create Error";
         }
     }    
