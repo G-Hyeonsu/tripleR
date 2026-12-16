@@ -27,6 +27,7 @@ public class RequestMapping {
     	mappings.put("/restaurant/reservation/visit", new ReservationVisitController());
     	mappings.put("/restaurant/reservation/delete", new ReservationDeleteController());
     	mappings.put("/restaurant/reservation/update", new ReservationUpdateController());
+    	mappings.put("/restaurant/reservation/cancle", new ReservationCancleController());
     	
     	//예약 신청
     	mappings.put("/reviewer/reservation/apply", new ReservationApplyController());
