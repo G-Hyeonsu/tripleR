@@ -24,7 +24,7 @@ public class ReservationApplyController implements Controller {
 	            	 return "redirect:/reviewer/main?error=reservation apply Failed";
 	            }
 	        } catch(Exception e) {
-	            request.setAttribute("createFailed", true);
+	            request.setAttribute("applyFailed", true);
 	            request.setAttribute("exception", e);
 	            //실패시 돌아갈 페이지
 	            return "redirect:/reviewer/main?error=reservation apply Error";

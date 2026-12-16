@@ -39,6 +39,7 @@ public class DeleteAccountController implements Controller {
                 }
 	        }
         } catch (Exception e) {
+        	request.setAttribute("deleteAccountFailed", true);
         	e.printStackTrace();
         }
         if ("reviewer".equals(userType)) {
