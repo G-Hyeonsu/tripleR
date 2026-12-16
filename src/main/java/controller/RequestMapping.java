@@ -38,6 +38,9 @@ public class RequestMapping {
     	
     	// 리뷰 URL 제출 (리뷰어)
     	mappings.put("/reviewer/review/submit", new ReviewSubmitController());
+    	// 리뷰 URL 수정, 리뷰 삭제 (리뷰어)
+    	mappings.put("/reviewer/review/update", new ReviewUrlUpdateController());
+    	mappings.put("/reviewer/review/delete", new ReviewDeleteController());
     	// 리뷰어 점수
     	mappings.put("/restaurant/review/score", new ReviewerScoreController());
     	
