@@ -99,18 +99,14 @@ public class ReviewDAO {
 
     // 리뷰 링크 수정 
     // : 리뷰어 측에서 실행
-    public int updateUrl(Review review) throws SQLException {
+    public int updateUrl(int reservationId, String reviewerId, String newUrl) throws SQLException {
         int result = 0;
-        String sql = "UPDATE review "
-                + "SET review_url = ? "
-                + "WHERE reservation_id = ? ";
-
-        Object[] param = new Object[] {
-                review.getReviewUrl(),
-                review.getReservationId()
-        };
-
-        jdbcUtil.setSqlAndParameters(sql, param);
+        String sql = "UPDATE review SET review_url = ? "
+        		+ "WHERE reservation_id = ? AND submitted = 'Y' "
+        		+ "AND reservation_id IN (SELECT reservation_id FROM reservation WHERE reviewer_id = ?)";
+        		
+        jdbcUtil.setSqlAndParameters(sql, new Object[] { newUrl, reservationId, reviewerId });
+        		 
 
         try {
             result = jdbcUtil.executeUpdate();
@@ -126,11 +122,13 @@ public class ReviewDAO {
 
     // 리뷰 삭제
     // : 리뷰를 삭제해도 리뷰어 점수 기록은 남아있어야 함
-    public int deleteReview(int reservationId) throws SQLException {
+    public int deleteReview(int reservationId, String reviewerId) throws SQLException {
         int result = 0;
-        String sql = "DELETE FROM review WHERE reservation_id=?";
+        String sql = "UPDATE review SET review_url = NULL, rating = NULL, submitted = 'N', review_status = 'P' "
+        		+ "WHERE reservation_id = ? AND submitted = 'Y' "
+        		+ "AND reservation_id IN (SELECT reservation_id FROM reservation WHERE reviewer_id = ?)";
 
-        jdbcUtil.setSqlAndParameters(sql, new Object[] { reservationId });
+        jdbcUtil.setSqlAndParameters(sql, new Object[] { reservationId, reviewerId });
 
         try {
             result = jdbcUtil.executeUpdate();

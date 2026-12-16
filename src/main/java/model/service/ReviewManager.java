@@ -73,5 +73,19 @@ public class ReviewManager {
             return -1;
         }
     }
+    // 리뷰어가 제출한 리뷰 URL 수정
+    // 1 성공  0 실패 
+    public int updateReviewUrl(int reservationId, String reviewerId, String newUrl) throws SQLException {
+    	if (newUrl == null || newUrl.trim().isEmpty()) {
+    		return 0;
+    		}
+    	return reviewDAO.updateUrl(reservationId, reviewerId, newUrl.trim());
+    }
+    
+    // 리뷰어가 제출한 리뷰 삭제 (제출 전 상태로 되돌림, 리뷰어 점수 기록은 그대로 남음)
+    // 1 성공  0 실패 
+    public int deleteReview(int reservationId, String reviewerId) throws SQLException {
+    	return reviewDAO.deleteReview(reservationId, reviewerId);
+    }
 }
 
