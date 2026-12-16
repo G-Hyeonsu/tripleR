@@ -154,9 +154,14 @@ public class ReservationManager {
 		}
 	}
 	//예약 취소
-	public int cancleReservation(int reservationId) {
+	public int cancelReservation(int reservationId) {
 		JDBCUtil jdbcUtil = new JDBCUtil();
 		try {	
+			int inserted = reservationDAO.copyReservation(reservationId, jdbcUtil);
+			if (inserted == 0) {
+				jdbcUtil.rollback();
+				return 0;
+			}
 			int updated = reservationDAO.updateReservationStatus(reservationId, "R", "C", jdbcUtil);
 			if (updated == 0) {
 				jdbcUtil.rollback();
