@@ -15,11 +15,17 @@ String errorMessage = (String) request.getAttribute("errorMessage");
 	<main>
 		<div class="form-container">
 			<form class="signup-form" action="<%=ctx%>/restaurant/signup"
-				method="post">
+				method="post" onsubmit="return checkSignUp()">
 				<h1>회원가입</h1>
 				<div class="form-group">
-					<label for="id">아이디</label> <input type="text" id="id" name="id"
-						required>
+					<label for="id">아이디</label>
+					<div class="input-group">
+						<input type="text" id="id" name="id" required oninput="idChanged()">
+						<button type="button" onclick="checkId()">중복 확인</button>
+					</div>
+					<!-- 중복 확인을 통과하면 Y (확인 창에서 바꿔줌) -->
+					<input type="hidden" id="idChecked" value="N">
+					<span class="id-ok" id="idMsg"></span>
 				</div>
 
 				<div class="form-group">
@@ -31,6 +37,7 @@ String errorMessage = (String) request.getAttribute("errorMessage");
 					<label for="confirm-password">비밀번호 확인</label> <input
 						type="password" id="confirm-password" name="confirmPassword"
 						required>
+					<span class="field-error" id="pwError">비밀번호가 일치하지 않습니다.</span>
 				</div>
 
 				<div class="form-group">
@@ -72,5 +79,39 @@ String errorMessage = (String) request.getAttribute("errorMessage");
 			</form>
 		</div>
 	</main>
+
+	<script>
+		// 아이디 중복 확인 창 열기
+		function checkId() {
+			var id = document.getElementById("id").value;
+			if (id == "") {
+				alert("아이디를 먼저 입력해주세요.");
+				return;
+			}
+			window.open("<%=ctx%>/restaurant/checkId?type=restaurant&id=" + encodeURIComponent(id),
+					"idCheck", "width=420,height=300");
+		}
+
+		// 아이디를 다시 고치면 중복 확인을 다시 해야 함
+		function idChanged() {
+			document.getElementById("idChecked").value = "N";
+			document.getElementById("idMsg").innerHTML = "";
+		}
+
+		// 회원가입 버튼을 누르면 확인
+		function checkSignUp() {
+			if (document.getElementById("idChecked").value != "Y") {
+				alert("아이디 중복 확인을 해주세요.");
+				return false;
+			}
+			var pw = document.getElementById("password").value;
+			var pw2 = document.getElementById("confirm-password").value;
+			if (pw != pw2) {
+				document.getElementById("pwError").className = "field-error show";
+				return false;
+			}
+			return true;
+		}
+	</script>
 </body>
-</html>
+</html>

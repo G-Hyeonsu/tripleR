@@ -326,6 +326,7 @@
 					<th>상태</th>
 					<th>리뷰 마감</th>
 					<th>리뷰 제출</th>
+					<th>예약 취소</th>
 				</tr>
 <%
 		for (int i = 0; i < myList.size(); i++) {
@@ -383,9 +384,27 @@
 						-
 <%
 			} else if ("Y".equals(myReview.getSubmitted())) {
-				// 이미 제출한 리뷰 → 내 리뷰 링크 보여주기
+				// 이미 제출한 리뷰 → 내 리뷰 링크 + 주소 수정 / 리뷰 삭제
+				int resId = r.getReservationId();
 %>
 						<a href="<%= myReview.getReviewUrl() %>" target="_blank" class="blog-link">내 리뷰 보기</a>
+						<div id="reviewBtns<%= resId %>" class="review-btns">
+							<button type="button" class="small-btn" onclick="showUrlEdit(<%= resId %>)">주소 수정</button>
+							<form action="<%= ctx %>/reviewer/review/delete" method="post" class="inline-form"
+								onsubmit="return confirm('리뷰를 삭제할까요?\n삭제하면 리뷰를 작성하지 않은 상태로 돌아가요.')">
+								<input type="hidden" name="reservationId" value="<%= resId %>">
+								<button type="submit" class="small-btn red">리뷰 삭제</button>
+							</form>
+						</div>
+						<!-- 주소 수정 폼 (수정 버튼을 누르면 보임) -->
+						<form action="<%= ctx %>/reviewer/review/update" method="post" class="review-form"
+							id="urlEdit<%= resId %>" style="display: none;"
+							onsubmit="return checkEditUrl(<%= resId %>)">
+							<input type="hidden" name="reservationId" value="<%= resId %>">
+							<input type="text" name="reviewUrl" id="editUrl<%= resId %>" value="<%= myReview.getReviewUrl() %>" required>
+							<button type="submit" class="small-btn green">저장</button>
+							<button type="button" class="small-btn gray" onclick="hideUrlEdit(<%= resId %>)">취소</button>
+						</form>
 <%
 			} else if (myReview.getDeadline() == null) {
 %>
@@ -407,13 +426,33 @@
 			}
 %>
 					</td>
+					<td>
+<%
+			// 승인 대기(R) 또는 승인됨(A) 이고 아직 방문 날짜 전이면 취소 가능
+			if (("R".equals(status) || "A".equals(status))
+					&& r.getReservationDate().isAfter(LocalDateTime.now())) {
+%>
+						<form action="<%= ctx %>/reviewer/reservation/cancel" method="post" class="inline-form"
+							onsubmit="return confirm('<%= restaurantName %> 체험단 신청을 취소할까요?')">
+							<input type="hidden" name="reservationId" value="<%= r.getReservationId() %>">
+							<button type="submit" class="small-btn red">예약 취소</button>
+						</form>
+<%
+			} else {
+%>
+						-
+<%
+			}
+%>
+					</td>
 				</tr>
 <%
 		}
 %>
 			</table>
 			<p class="help">* 방문 완료 후 리뷰 마감일 안에 리뷰 글 주소를 제출하면 식당이 점수 +1을, 마감을 넘기면 -1을 줄 수 있어요.<br>
-				* 받은 점수는 내 프로필의 리뷰 점수에 반영됩니다.</p>
+				* 받은 점수는 내 프로필의 리뷰 점수에 반영됩니다.<br>
+				* 예약 취소는 승인 대기 중이거나 승인된 예약을 방문 날짜 전까지만 할 수 있어요.</p>
 <%
 	}
 %>
@@ -537,7 +576,28 @@
 			alert("리뷰 글 주소는 http:// 또는 https:// 로 시작해야 합니다.");
 			return false;
 		}
-		return confirm("이 주소로 리뷰를 제출할까요?\n제출한 뒤에는 바꿀 수 없어요.");
+		return confirm("이 주소로 리뷰를 제출할까요?");
+	}
+
+	// 리뷰 주소 수정 버튼 → 수정 폼 보이기
+	function showUrlEdit(id) {
+		document.getElementById("reviewBtns" + id).style.display = "none";
+		document.getElementById("urlEdit" + id).style.display = "block";
+	}
+
+	function hideUrlEdit(id) {
+		document.getElementById("reviewBtns" + id).style.display = "block";
+		document.getElementById("urlEdit" + id).style.display = "none";
+	}
+
+	// 수정한 주소가 http로 시작하는지 확인
+	function checkEditUrl(id) {
+		var url = document.getElementById("editUrl" + id).value;
+		if (url.indexOf("http://") != 0 && url.indexOf("https://") != 0) {
+			alert("리뷰 글 주소는 http:// 또는 https:// 로 시작해야 합니다.");
+			return false;
+		}
+		return confirm("리뷰 주소를 이 주소로 바꿀까요?");
 	}
 
 	// 신청하기 버튼 : 시간을 골랐는지 확인하고 한 번 더 물어봄

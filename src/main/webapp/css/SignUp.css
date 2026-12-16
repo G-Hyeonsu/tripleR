@@ -234,3 +234,33 @@ select:focus {
     height: auto;
     margin-top: 10px;
 }
+
+/* 아이디 중복 확인 */
+.id-ok {
+    display: block;
+    margin-top: 4px;
+    color: green;
+    font-size: 12px;
+}
+
+.id-no {
+    color: #c62828;
+}
+
+.id-check-box {
+    padding: 20px;
+    text-align: center;
+}
+
+.id-check-box p.id-ok {
+    font-size: 15px;
+}
+
+.id-check-form {
+    display: flex;
+    margin-top: 20px;
+}
+
+.id-check-form input[type="text"] {
+    flex: 1;
+}

@@ -424,3 +424,24 @@ h2 {
 .btn.red {
 	background-color: #e04848;
 }
+
+/* 리뷰 주소 수정 / 리뷰 삭제 / 예약 취소 */
+.inline-form {
+	display: inline;
+}
+
+.small-btn.red {
+	background-color: #e04848;
+}
+
+.small-btn.green {
+	background-color: #3a9d5d;
+}
+
+.small-btn.gray {
+	background-color: #aaa;
+}
+
+.review-btns {
+	margin-top: 5px;
+}
