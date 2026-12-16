@@ -66,4 +66,26 @@
 		DELETE FROM restaurant
 		WHERE restaurant_id = #{restaurantId} AND password = #{inputPwd}
 	</delete>
+	
+	<delete id="deleteRestaurantReviewerScores">
+	    DELETE FROM reviewerscore
+	    WHERE reservation_id IN (
+	        SELECT reservation_id
+	        FROM reservation
+	        WHERE restaurant_id = #{restaurantId}
+	    )
+	</delete>
+
+	<delete id="deleteRestaurantReviews">
+	    DELETE FROM review
+	    WHERE reservation_id IN (
+	        SELECT reservation_id
+	        FROM reservation
+	        WHERE restaurant_id = #{restaurantId}
+	    )
+	</delete>
+	<delete id="deleteRestaurantReservations" parameterType="string">
+	    DELETE FROM reservation
+	    WHERE restaurant_id = #{restaurantId}
+	</delete>
 </mapper>

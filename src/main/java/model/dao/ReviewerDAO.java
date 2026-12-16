@@ -86,14 +86,22 @@ public class ReviewerDAO {
     // : ★ 리뷰어가 탈퇴 시 해당 리뷰어의 reviewer_id를 FK로 참조하는 Reservation을 함께 삭제할지(ON DELETE CASCADE),
     //     FK만 NULL로 남겨둘지(ON DELETE SET NULL) 정해야함!
     public int deleteReviewer(String reviewerId, String inputPwd) throws SQLException {
-        String sql = "DELETE FROM reviewer WHERE reviewer_id=? AND password = ?";
         int result = 0;
-
-        jdbcUtil.setSqlAndParameters(sql, new Object[] { reviewerId, inputPwd });
-        
+ 
         try {
+        	String updateSql = "UPDATE reservation SET reviewer_id = NULL WHERE reviewer_id = ?";
+            jdbcUtil.setSqlAndParameters(updateSql, new Object[] { reviewerId });
+            jdbcUtil.executeUpdate();
+            
+            String deleteSql = "DELETE FROM reviewer WHERE reviewer_id = ? AND password = ?";
+            jdbcUtil.setSqlAndParameters(deleteSql, new Object[] { reviewerId, inputPwd });
             result = jdbcUtil.executeUpdate();
-            jdbcUtil.commit();
+            
+            if (result > 0) {
+                jdbcUtil.commit();
+            } else {
+                jdbcUtil.rollback();
+            }
         } catch (Exception ex) {
             jdbcUtil.rollback();
             ex.printStackTrace();

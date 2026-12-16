@@ -62,12 +62,20 @@ public class RestaurantDAO {
     public int deleteRestaurant(String restaurantId, String inputPwd) {
     	SqlSession sqlSession = sqlSessionFactory.openSession();
 		try {
+			sqlSession.getMapper(RestaurantMapper.class).deleteRestaurantReviewerScores(restaurantId);
+			sqlSession.getMapper(RestaurantMapper.class).deleteRestaurantReviews(restaurantId);
+			sqlSession.getMapper(RestaurantMapper.class).deleteRestaurantReservations(restaurantId);
 			int result = sqlSession.getMapper(RestaurantMapper.class).deleteRestaurant(restaurantId, inputPwd);
+			
 			if (result > 0) {
 				sqlSession.commit();
 			}
 			return result;
-		} finally {
+		} catch (Exception e) {
+	        sqlSession.rollback();
+	        e.printStackTrace();
+	        throw e;
+	    }finally {
 			sqlSession.close();
 		}
     }
