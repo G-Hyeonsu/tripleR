@@ -37,6 +37,9 @@
 	if (reviewList == null) {
 		reviewList = new ArrayList<Review>();
 	}
+	
+	// 이미 점수를 준 예약 (점수 버튼을 숨기기 위해)
+	Map<Integer, Integer> givenScores = ReviewManager.getInstance().findGivenScores(restaurant.getRestaurantId());
 
 	String success = request.getParameter("success");
 	String error = request.getParameter("error");
@@ -283,8 +286,13 @@
 
 				// ----- 리뷰어 점수 주기 -----
 				// S(마감 안에 제출) → +1,  E(마감 후 제출 또는 미제출) → -1
-				// 점수는 예약 하나당 한 번만 줄 수 있음 (두 번째부터는 실패 메시지가 나옴)
-				if ("S".equals(review.getReviewStatus())) {
+				// 점수는 예약 하나당 한 번만 줄 수 있음 (이미 줬으면 버튼 대신 부여한 점수를 보여줌)
+				Integer givenScore = givenScores.get(r.getReservationId());
+				if (givenScore != null) {
+%>
+							<p class="review-info">리뷰어 점수 <b><%= givenScore > 0 ? "+" + givenScore : String.valueOf(givenScore) %></b> 반영 완료</p>
+<%
+				} else if ("S".equals(review.getReviewStatus())) {
 %>
 							<form action="<%= ctx %>/restaurant/review/score" method="post" class="inline-form"
 								onsubmit="return confirm('마감 안에 리뷰를 올려준 리뷰어에게 +1 점을 줄까요?')">
